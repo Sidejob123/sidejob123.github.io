@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>断り方の台本メーカー｜場面と相手を選ぶだけ、そのまま送れる断り文</title>
+<meta name="description" content="忘年会・残業・頼まれごと・勧誘・お金の相談など、場面と相手を選ぶだけで、角が立ちにくい断り文が3つ出ます。コピーしてそのまま使えます。無料・登録なし。">
+<meta property="og:title" content="断り方の台本メーカー｜場面と相手を選ぶだけ">
+<meta property="og:description" content="場面と相手を選ぶと、角が立ちにくい断り文が3つ出ます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sidejob123.github.io/kotowari/">
+<meta property="og:image" content="https://sidejob123.github.io/og/kotowari.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../shindan/style.css">
+<style>
+  :root { --acc: #0c8599; --acc2: #e3fafc; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 9px 12px; border-radius: 20px; border: 2px solid var(--line); background: #fff; font-size: 14px; font-family: inherit; cursor: pointer; color: var(--ink); }
+  .chip.on { border-color: var(--acc); background: var(--acc2); color: var(--acc); font-weight: bold; }
+  .lbl { font-weight: bold; margin: 14px 0 6px; font-size: 14px; }
+  .script { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 10px 0; white-space: pre-wrap; line-height: 1.8; }
+  .script .h { font-size: 12px; color: var(--acc); font-weight: bold; display: block; margin-bottom: 4px; }
+  .copy { margin-top: 8px; padding: 8px 14px; border-radius: 10px; border: 0; background: var(--acc); color: #fff; font-weight: bold; font-family: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<header><a href="../" class="home">← アプリ一覧</a></header>
+<main>
+  <h1>🙇 断り方の台本メーカー</h1>
+  <p class="lead">場面と相手を選ぶと、角が立ちにくい断り文が3つ出ます。コピーしてそのまま使えます。</p>
+  <div class="card">
+    <div class="lbl">① どんな場面？</div><div class="chips" id="scene"></div>
+    <div class="lbl">② 相手は？</div><div class="chips" id="rel"></div>
+    <div class="lbl">③ 伝え方は？</div><div class="chips" id="tone"></div>
+  </div>
+  <div id="out"></div>
+  <div id="more"></div>
+  <div id="others"></div>
+</main>
+<footer><p>※文例は目安です。相手との関係に合わせて言葉を足したり削ったりしてください。うそを言わずに断れる文にしています。</p></footer>
+<script src="../common/apps.js"></script>
+<script src="kotowari.js"></script>
+</body>
+</html>

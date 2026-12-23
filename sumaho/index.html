@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スマホ困りごと、直す順番さがし｜容量いっぱい・電池・機種変更・あやしいSMS</title>
+<meta name="description" content="容量がいっぱい・電池の減りが早い・機種変更・あやしいSMS・パスコードを忘れた。困りごとを選ぶと、確認する順番が出ます。親のスマホを電話で直すときの台本も。登録なし・無料。">
+<meta property="og:title" content="スマホ困りごと、直す順番さがし">
+<meta property="og:description" content="困りごとを選ぶと、確認する順番が出ます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sidejob123.github.io/sumaho/">
+<meta property="og:image" content="https://sidejob123.github.io/og/sumaho.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../shindan/style.css">
+<style>:root { --acc: #1971c2; --acc2: #e7f5ff; } body { background: #f3f8fd; } .opt.on { background: #e7f5ff; }</style>
+</head>
+<body>
+<header><a href="../" class="home">← アプリ一覧</a></header>
+<main id="app"></main>
+<footer><p>※確認する順番の目安です。画面の名前や場所は機種・OSのバージョンでちがいます。くわしい操作は、各noteで公式の案内に沿って書いています。</p></footer>
+<script src="../common/apps.js"></script>
+<script>
+window.CL = {
+  id: 'sumaho', title: '📱 スマホ困りごと、<br>直す順番さがし', lead: 'スマホで困ったとき、どこから確認すればいいかが分かります。困りごとを選んでください。',
+  notePrefix: 'https://note.com/sumahosumaho/n/', noteHome: 'https://note.com/sumahosumaho',
+  scenes: {
+    iyoryo: { n: 'iPhoneの容量がいっぱい・iCloudがいっぱい', steps: ['「設定」で、どのアプリが容量を使っているか見る', '写真・動画、ダウンロードした動画や音楽を見直す', '使っていないアプリを消す（データが消えてよいか先に確認）', 'iCloudがいっぱいなら、バックアップの中身を見直す'], notes: [['n71a92d3d7185', 'iPhoneのiCloudがいっぱいで止まったときの手順'], ['nf1d038b94f17', 'iCloudバックアップが止まっていないか確認する手順']] },
+    ayoryo: { n: 'Androidの容量がいっぱい', steps: ['「設定」のストレージで、何が容量を使っているか見る', '写真・動画をクラウドやパソコンに移す', 'アプリのキャッシュや、使っていないアプリを見直す'], notes: [['n922ec982d7e3', 'Androidの容量がいっぱいのときの確認順']] },
+    denchi: { n: '電池の減りが早い', steps: ['「設定」のバッテリーで、どのアプリが電池を使っているか見る', '画面の明るさ・位置情報・バックグラウンドの動きを見直す', 'iPhoneならバッテリーの状態（最大容量）を見る', '急に減るようになったなら、OSのアップデート直後かどうかも確認'], notes: [['n3c390c8a5339', 'iPhoneのバッテリーの減りが早いときの確認手順']] },
+    kishu: { n: '機種変更する', steps: ['前日：バックアップをとり、LINEの引き継ぎの準備をする', '当日：新しいスマホにデータを移し、LINEを引き継ぐ', '翌日：電話・メール・アプリのログイン・支払い系が使えるか確かめる', '古いスマホは、全部移ったのを確かめてから初期化する'], notes: [['n3f1488f578f5', 'iPhoneの機種変更、前日・当日・翌日のチェック表'], ['n7386db49f76f', 'LINEの機種変更で、トーク履歴が消えないように先に確認すること']] },
+    sms: { n: 'あやしいSMS・メッセージが届いた', steps: ['書かれているURLは開かない', '本物か気になるときは、公式アプリや公式サイトから自分で確かめる', '開いてしまった・入力してしまったら、パスワードの変更や相談をする', '困ったら消費者ホットライン「188」に相談できる'], notes: [['ne1eccb70918e', '不審なSMSが届いたときの動き方（URLを開く前に）']], extra: [['../ayashii/', '🚨 副業の勧誘メッセージなら「怪しい副業チェッカー」で確認']] },
+    passcode: { n: 'iPhoneのパスコードを忘れた', steps: ['あわてて何度も入力しない（待ち時間がのびる）', '思い当たる数字を紙に書き出してから試す', 'それでもだめなら、公式の案内にそって手順を進める（データの扱いに注意）'], notes: [['n55876836b445', 'iPhoneのパスコードを忘れたとき、試す順番']] },
+    photo: { n: '写真をパソコンに移したい', steps: ['iPhoneかAndroidか、パソコンがWindowsかMacかを確認', 'ケーブルでつなぐか、クラウド経由かを選ぶ', '移したら、パソコン側で開けるか確かめてからスマホの写真を消す'], notes: [['n7e29a8629a73', 'スマホの写真をパソコンに移す手順。iPhone・Android別']] },
+    update: { n: 'iPhoneをアップデートする前', steps: ['バックアップがとれているか確認する', '空き容量と電池の残りを確認する', '時間に余裕があるときに始める'], notes: [['na860aceed92a', 'iPhoneのアップデート前にやること']] },
+    oya: { n: '親のスマホを電話で直したい・帰省のついでに見たい', steps: ['電話では、ボタンの色・位置・形を言葉で伝える', '一度に1つの操作だけお願いする', '帰省したら、容量・バックアップ・あやしいアプリ・連絡先を見ておく', 'LINEを入れるなら、電話で案内する順番を先に決めておく'], notes: [['n3d396f4907d4', '高齢の親のスマホを電話で直すときの話し方'], ['nff2d4a88615b', '年末帰省のついでに確認する、親のスマホの4か所'], ['n6c2803d602ee', '親のスマホにLINEを入れるとき、電話で案内する話し方']] },
+  },
+};
+</script>
+<script src="../common/checklist.js"></script>
+</body>
+</html>

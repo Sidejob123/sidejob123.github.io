@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>猫ゲーム・診断・便利ツール｜AIと人間の役員がつくった小さなアプリ集</title>
+<meta name="description" content="猫タワー・猫ジャンプ・色ちがい猫さがしなどの猫ゲーム、年末年始の猫タイプ診断、AI競馬、副業の探し方診断、スマホ困りごと。24本、登録なし・無料。">
+<meta property="og:title" content="猫ゲーム・診断・便利ツール｜24本の小さなアプリ集">
+<meta property="og:description" content="猫ゲーム、猫診断、AI競馬、便利ツール。登録なし・無料。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sidejob123.github.io/">
+<meta property="og:image" content="https://sidejob123.github.io/og/top.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ff922b">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: #f6f7fb; color: #1f2937; font-family: "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.7; }
+  main { max-width: 560px; margin: 0 auto; padding: 0 14px 22px; }
+  .hero { position: relative; overflow: hidden; margin: 0 -14px; padding: 26px 18px 22px; color: #fff; background: linear-gradient(135deg, #ff922b, #f06595 60%, #845ef7); border-radius: 0 0 26px 26px; }
+  .hero h1 { position: relative; padding-right: 44px; font-size: 25px; line-height: 1.35; margin: 0 0 6px; font-weight: 900; text-shadow: 0 2px 0 rgba(0,0,0,.12); }
+  .hero p { position: relative; margin: 0; font-size: 13px; opacity: .95; }
+  .fl { position: absolute; font-size: 30px; opacity: .35; animation: fl 6s ease-in-out infinite; }
+  @keyframes fl { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-12px) rotate(8deg); } }
+  .me { display: flex; gap: 10px; align-items: center; background: #fff; border-radius: 16px; padding: 12px 14px; margin: -14px 4px 0; position: relative; box-shadow: 0 6px 18px rgba(17,24,39,.08); font-size: 13px; }
+  .me .pg { flex: 1; height: 10px; background: #f1f3f5; border-radius: 10px; overflow: hidden; } .me .pg i { display: block; height: 100%; background: linear-gradient(90deg, #ff922b, #f06595); border-radius: 10px; transition: width .8s; }
+  .today { display: flex; gap: 14px; align-items: center; margin: 16px 0 4px; padding: 16px; border-radius: 18px; background: #fff; border: 3px solid #ffd43b; text-decoration: none; color: #1f2937; box-shadow: 0 4px 0 #fcc419; animation: pop .5s cubic-bezier(.2,1.6,.4,1) both; }
+  .today .e { font-size: 46px; } .today small { display: block; color: #e67700; font-weight: bold; font-size: 12px; } .today b { font-size: 18px; } .today span.d { display: block; font-size: 12px; color: #6b7280; }
+  @keyframes pop { 0% { transform: scale(.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .chips { display: flex; gap: 6px; overflow-x: auto; margin: 18px -14px 4px; padding: 2px 14px 6px; scrollbar-width: none; } .chips::-webkit-scrollbar { display: none; }
+  .chips button { flex: 0 0 auto; padding: 7px 13px; border-radius: 20px; border: 2px solid #e5e7eb; background: #fff; font: bold 13px inherit; font-family: inherit; color: #374151; cursor: pointer; }
+  .chips button.on { background: #1f2937; color: #fff; border-color: #1f2937; }
+  h2 { font-size: 16px; margin: 20px 0 8px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  a.app { position: relative; display: block; padding: 14px 12px; border-radius: 18px; text-decoration: none; color: #fff; min-height: 128px; box-shadow: 0 4px 0 rgba(0,0,0,.15); transition: transform .1s, box-shadow .1s; animation: up .4s ease-out both; }
+  a.app:active { transform: translateY(3px) scale(.98); box-shadow: 0 1px 0 rgba(0,0,0,.15); }
+  @keyframes up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  a.app .e { font-size: 36px; display: block; line-height: 1.2; transition: transform .2s; } a.app:hover .e { transform: scale(1.15) rotate(-6deg); }
+  a.app b { display: block; font-size: 15px; line-height: 1.35; }
+  a.app small { display: block; opacity: .92; font-size: 11px; line-height: 1.45; margin-top: 4px; }
+  a.app .new { position: absolute; top: 8px; right: 8px; background: #fff; color: #e03131; font-size: 10px; font-weight: bold; padding: 1px 6px; border-radius: 8px; }
+  a.app .st { display: inline-block; margin-top: 6px; background: rgba(255,255,255,.22); border-radius: 8px; padding: 0 7px; font-size: 11px; font-weight: bold; }
+  .c-neko, .c-game { background: linear-gradient(135deg, #ff922b, #e8590c); }
+  .c-shindan { background: linear-gradient(135deg, #845ef7, #5f3dc4); }
+  .c-keiba { background: linear-gradient(135deg, #1e3a8a, #0b1220); }
+  .c-tool { background: linear-gradient(135deg, #15aabf, #0b7285); }
+  .c-guide { background: linear-gradient(135deg, #f06595, #c2255c); }
+  .links a { display: block; padding: 10px 12px; margin: 6px 0; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; color: #1f2937; text-decoration: none; font-size: 14px; }
+  footer { color: #6b7280; font-size: 12px; margin-top: 24px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <span class="fl" style="left:72%;top:8px">🐱</span><span class="fl" style="left:84%;top:58px;animation-delay:-2s">🏇</span><span class="fl" style="left:62%;top:74px;animation-delay:-4s">🔮</span>
+    <h1>猫ゲーム・診断・<br>便利ツール</h1>
+    <p>AIと人間の役員が、AIに副業を任せる実験の中でつくったアプリ集。<b>登録なし・無料</b>。毎週ふえます。</p>
+  </div>
+  <div class="me" id="me"></div>
+  <a class="today" id="today"></a>
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+  <h2>つくった人たちの発信</h2>
+  <div class="links">
+    <a href="https://www.youtube.com/@mimi_tama_zizi" target="_blank" rel="noopener">▶ YouTube：猫の動画（猫タワー・猫ビー玉レースほか）</a>
+    <a href="https://www.youtube.com/@hukugyou-mania" target="_blank" rel="noopener">▶ YouTube：AIに副業を任せてみた</a>
+    <a href="https://note.com/light_tern636" target="_blank" rel="noopener">📝 note：AIで仕事と副業を自動化する記録</a>
+    <a href="https://note.com/ready_auk3473" target="_blank" rel="noopener">📝 note：AI競馬（バーチャル）</a>
+  </div>
+  <footer>競馬の数字はすべてバーチャル（架空）の計算で、当たる保証はありません。診断は目安で、収入や出会いを約束するものではありません。マッチングアプリは18歳未満の方は利用できません。<br>このサイトは、ページが見られた回数だけを数えています（Cookieなし・個人は特定しません）。ゲームの記録はお使いの端末の中にだけ保存されます。</footer>
+</main>
+<script src="common/apps.js" data-root="./"></script>
+<script>
+  const GROUPS = [['🐱 猫ゲーム', ['neko', 'game']], ['🔮 診断', ['shindan']], ['🏇 競馬', ['keiba']], ['🧰 便利ツール', ['tool']], ['💼 副業・出会いの探し方', ['guide']]];
+  const UNIT = { irochigai: '問', nanbiki: '問', jump: 'm', furimuku: 'ステージ', punch: '匹', gate: 'ステージ', race: '連勝', merge: '点', neko: '段' };
+  const played = JSON.parse(localStorage.getItem('played') || '{}');
+  const best = (id) => { const v = localStorage.getItem(id === 'neko' ? 'nekoBest' : 'best-' + id); return v === null || +v === 0 ? null : +v; };
+  const card = (a, i) => { const b = best(a.id); return `<a class="app c-${a.cat}" style="animation-delay:${Math.min(i, 10) * 0.03}s" href="${appUrl(a)}">${a.isNew && !played[a.id] ? '<span class="new">NEW</span>' : ''}<span class="e">${a.emoji}</span><b>${a.name}</b><small>${a.desc}</small>${b !== null && UNIT[a.id] ? `<span class="st">🏆 ベスト ${b}${UNIT[a.id]}</span>` : played[a.id] ? '<span class="st">✓ 遊んだ</span>' : ''}</a>`; };
+  // あなたの記録
+  const n = APPS.filter((a) => played[a.id]).length;
+  document.getElementById('me').innerHTML = `<span>🎮 遊んだアプリ <b>${n}</b> / ${APPS.length}</span><span class="pg"><i style="width:${(n / APPS.length) * 100}%"></i></span>${n === APPS.length ? '<span>🏆</span>' : ''}`;
+  // 今日の1本（日付で決まる。まだ遊んでいないものを優先）
+  const d = new Date(), seed = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate();
+  const pool = APPS.filter((a) => !played[a.id]).length ? APPS.filter((a) => !played[a.id]) : APPS;
+  const t = pool[seed % pool.length], td = document.getElementById('today');
+  td.href = appUrl(t); td.innerHTML = `<span class="e">${t.emoji}</span><span><small>✨ 今日の1本</small><b>${t.name}</b><span class="d">${t.desc}</span></span>`;
+  // 絞りこみ
+  let cur = 'all';
+  const render = () => {
+    document.getElementById('list').innerHTML = GROUPS.filter(([, cats]) => cur === 'all' || cats.includes(cur)).map(([h, cats]) => {
+      const apps = APPS.filter((a) => cats.includes(a.cat)); if (!apps.length) return '';
+      return `<h2>${h}</h2><div class="grid">` + apps.map(card).join('') + '</div>';
+    }).join('');
+    document.getElementById('chips').innerHTML = [['all', 'すべて'], ['game', '🐱 ゲーム'], ['shindan', '🔮 診断'], ['keiba', '🏇 競馬'], ['tool', '🧰 ツール'], ['guide', '💼 副業・出会い']].map(([k, l]) => `<button class="${k === cur ? 'on' : ''}" data-k="${k}">${l}</button>`).join('');
+    document.querySelectorAll('#chips button').forEach((b) => (b.onclick = () => { cur = b.dataset.k; render(); }));
+  };
+  render();
+</script>
+</body>
+</html>

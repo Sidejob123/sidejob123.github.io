@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>猫タワー｜タップで猫を積むゲーム</title>
+<meta name="description" content="ゆれる猫をタップで落として、どこまで高く積めるか。ずれると崩れます。登録なし・無料で遊べます。">
+<meta property="og:title" content="猫タワー｜タップで猫を積むゲーム">
+<meta property="og:description" content="ゆれる猫をタップで落として、どこまで高く積めるか。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sidejob123.github.io/neko/">
+<meta property="og:image" content="https://sidejob123.github.io/og/neko.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <div id="hud"><span id="score">0</span><small>段</small><span id="best"></span></div>
+  <div id="start" class="panel">
+    <h1>🐱 猫タワー</h1>
+    <p>左右にゆれる猫を<b>タップ</b>で落として積もう。<br>ずれすぎると、落ちたり崩れたりします。</p>
+    <button id="go" class="btn main">あそぶ</button>
+    <p class="small">動画の「猫タワー」をスマホで遊べるようにしたものです</p>
+  </div>
+  <div id="over" class="panel hide">
+    <p class="small" id="why"></p>
+    <h2><span id="final">0</span>段</h2>
+    <p id="title" class="title"></p>
+    <p class="small" id="bestline"></p>
+    <button id="again" class="btn main">もう一回</button>
+    <button id="share" class="btn">結果をシェア</button>
+    <div class="more">
+      <a class="link" href="https://www.youtube.com/@mimi_tama_zizi" target="_blank" rel="noopener">▶ 猫の動画チャンネル（YouTube）</a>
+      <div id="others"></div>
+    </div>
+  </div>
+  <div id="toast" class="hide"></div>
+</div>
+<script src="../common/apps.js"></script>
+<script src="game.js"></script>
+<script>renderOthers(document.getElementById('others'), 'neko', 4);</script>
+</body>
+</html>

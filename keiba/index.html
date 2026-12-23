@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIが1000回走らせた競馬（バーチャル）</title>
+<meta name="description" content="出走馬の過去の走りから、AIがレースを1000回走らせた結果を毎日まとめています。歴代の勝ち馬どうしの夢の対決もその場で試せます。架空の計算で、当たる保証はありません。">
+<meta property="og:title" content="AIが1000回走らせた競馬（バーチャル）">
+<meta property="og:description" content="AIがレースを1000回走らせた結果と、歴代の勝ち馬の夢の対決。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sidejob123.github.io/keiba/">
+<meta property="og:image" content="https://sidejob123.github.io/og/keiba.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a href="#/" class="brand"><span class="logo">🏇</span><span><b>AIが1000回走らせた競馬</b><small>バーチャル（架空）の計算です</small></span></a>
+  <nav><a href="#/">レース</a><a href="#/duel">夢の対決</a><a href="#/about">しくみ</a></nav>
+</header>
+<main id="app"><p class="loading">読み込み中…</p></main>
+<footer>
+  <p>※ここにある数字はすべて架空（バーチャル）の計算です。当たる保証はありません。馬券は20歳になってから、ご自身の判断で。</p>
+  <p>データ：netkeiba（公開ページ）をもとに計算</p>
+  <div id="others" style="max-width:560px;margin:0 auto;color:#1f2937"></div>
+</footer>
+<script src="../common/apps.js"></script>
+<script src="app.js"></script>
+<script>renderOthers(document.getElementById('others'), 'keiba', 4);</script>
+</body>
+</html>

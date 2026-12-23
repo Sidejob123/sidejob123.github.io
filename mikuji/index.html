@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>猫みくじ 2027｜猫が今日の運勢を教えてくれる</title>
+<meta name="description" content="1日1回ひける、猫のおみくじ。今日の運勢・ラッキー猫・猫からのひとことが出ます。登録なし・無料。">
+<meta property="og:title" content="猫みくじ 2027｜猫が今日の運勢を教えてくれる">
+<meta property="og:description" content="1日1回ひける、猫のおみくじ。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sidejob123.github.io/mikuji/">
+<meta property="og:image" content="https://sidejob123.github.io/og/mikuji.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% 0, #fff5f5, #ffe3e3 40%, #c92a2a 140%); font-family: "BIZ UDPMincho", "Hiragino Mincho ProN", "Yu Mincho", serif; color: #3b0d0d; text-align: center; }
+  main { max-width: 440px; margin: 0 auto; padding: 22px 16px 30px; }
+  h1 { font-size: 30px; margin: 4px 0; letter-spacing: .1em; }
+  .sub { font-family: sans-serif; font-size: 13px; color: #862e2e; }
+  #box { margin: 24px auto 8px; width: 170px; height: 220px; position: relative; cursor: pointer; }
+  #box .body { position: absolute; inset: 30px 20px 0; background: linear-gradient(90deg, #a61e1e, #e03131 50%, #a61e1e); border-radius: 12px; box-shadow: 0 10px 0 #6b1010; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; color: #fff; font-size: 26px; font-weight: bold; letter-spacing: .2em; }
+  #box .top { position: absolute; left: 30px; right: 30px; top: 18px; height: 22px; background: #6b1010; border-radius: 6px; }
+  #box.shake { animation: sh .12s linear 8; }
+  @keyframes sh { 0%, 100% { transform: rotate(0) } 25% { transform: rotate(-12deg) } 75% { transform: rotate(12deg) } }
+  .btn { display: block; width: 100%; padding: 15px; border-radius: 14px; border: 0; background: #c92a2a; color: #fff; font-size: 18px; font-weight: bold; font-family: sans-serif; margin-top: 12px; cursor: pointer; }
+  .btn.sub2 { background: #fff; color: #c92a2a; border: 2px solid #c92a2a; }
+  #paper { display: none; background: #fffdf5; border: 3px solid #c92a2a; border-radius: 6px; padding: 18px 16px; margin-top: 18px; box-shadow: 0 6px 20px #0003; animation: op .5s ease-out; }
+  @keyframes op { from { transform: scaleY(.2); opacity: 0 } to { transform: none; opacity: 1 } }
+  #luck { font-size: 64px; font-weight: 900; color: #c92a2a; margin: 0; line-height: 1.2; }
+  #cat { width: 140px; height: 100px; }
+  .row { display: flex; text-align: left; border-top: 1px dashed #e8b4b4; padding: 8px 2px; font-size: 15px; }
+  .row b { flex: 0 0 5.5em; color: #a61e1e; }
+  #msg { font-size: 17px; margin: 10px 0 4px; line-height: 1.7; }
+  .note { font-family: sans-serif; font-size: 11px; color: #862e2e; margin-top: 14px; }
+  .yt { display: block; margin-top: 10px; padding: 10px; border-radius: 12px; background: #fff; color: #c92a2a; font-weight: bold; font-family: sans-serif; text-decoration: none; font-size: 14px; }
+  #others { font-family: sans-serif; }
+</style>
+</head>
+<body>
+<main>
+  <p class="sub" id="date"></p>
+  <h1>⛩️ 猫みくじ</h1>
+  <p class="sub">1日1回。猫が今日の運勢を教えてくれます</p>
+  <div id="box"><div class="top"></div><div class="body">猫みくじ</div></div>
+  <button class="btn" id="draw">おみくじをひく</button>
+  <div id="paper">
+    <p class="sub" id="pdate"></p>
+    <p id="luck"></p>
+    <canvas id="cat" width="280" height="200"></canvas>
+    <p id="msg"></p>
+    <div class="row"><b>ラッキー猫</b><span id="lcat"></span></div>
+    <div class="row"><b>しごと</b><span id="work"></span></div>
+    <div class="row"><b>あそび</b><span id="play"></span></div>
+    <div class="row"><b>ねる</b><span id="sleep"></span></div>
+    <div class="row"><b>ラッキー</b><span id="item"></span></div>
+    <button class="btn" id="share">運勢をシェア</button>
+    <p class="sub" id="again"></p>
+  </div>
+  <a class="yt" href="https://www.youtube.com/@mimi_tama_zizi" target="_blank" rel="noopener">▶ 猫の動画チャンネル（YouTube）</a>
+  <div id="others"></div>
+  <p class="note">※おみくじは遊びです。日付と、ひいた順番から決まります。</p>
+</main>
+<script src="../common/apps.js"></script>
+<script src="../common/cat.js"></script>
+<script src="mikuji.js"></script>
+</body>
+</html>

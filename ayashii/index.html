@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>怪しい副業チェッカー｜募集文・DMを貼るだけで危ない言葉に印</title>
+<meta name="description" content="副業の募集文・SNSのDM・販売ページの文章を貼るだけで、注意したい言葉に印がつきます。文章はどこにも送られません（このページの中だけで調べます）。無料・登録なし。">
+<meta property="og:title" content="怪しい副業チェッカー｜募集文を貼るだけ">
+<meta property="og:description" content="副業の募集文・DMを貼ると、注意したい言葉に印がつきます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sidejob123.github.io/ayashii/">
+<meta property="og:image" content="https://sidejob123.github.io/og/ayashii.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../shindan/style.css">
+<style>
+  :root { --acc: #c92a2a; --acc2: #fff5f5; }
+  textarea { width: 100%; min-height: 170px; font-size: 16px; padding: 12px; border-radius: 12px; border: 2px solid var(--line); font-family: inherit; }
+  .meter { height: 18px; border-radius: 9px; background: linear-gradient(90deg, #40c057, #fab005, #fa5252); position: relative; margin: 8px 0 4px; }
+  .meter i { position: absolute; top: -6px; width: 6px; height: 30px; background: #1f2937; border-radius: 3px; transition: left .4s; }
+  .lv { font-size: 22px; font-weight: 900; }
+  mark { background: #ffc9c9; padding: 0 2px; border-radius: 3px; }
+  mark.m { background: #ffec99; }
+  .hit { border-left: 4px solid #fa5252; padding: 6px 10px; margin: 8px 0; background: #fff; border-radius: 6px; }
+  .hit.m { border-color: #fab005; }
+  .hit b { display: block; }
+  .hit small { color: var(--sub); }
+  #preview { white-space: pre-wrap; line-height: 1.9; font-size: 14px; }
+  .row2 { display: flex; gap: 8px; }
+  .row2 .btn { flex: 1; }
+</style>
+</head>
+<body>
+<header><a href="../" class="home">← アプリ一覧</a></header>
+<main>
+  <h1>🚨 怪しい副業チェッカー</h1>
+  <p class="lead">副業の募集文・SNSのDM・販売ページの文章を貼り付けてください。注意したい言葉に印がつきます。<br><b>文章はどこにも送られません</b>（このページの中だけで調べます）。</p>
+  <textarea id="t" placeholder="ここに文章を貼り付け"></textarea>
+  <div class="row2"><button class="btn" id="go">チェックする</button><button class="btn sub" id="ex">例文で試す</button></div>
+  <div id="out"></div>
+  <div class="card">
+    <h2 style="margin-top:0">申し込む前に、もう一歩</h2>
+    <a class="rec" href="https://note.com/miwakemiwake/n/n87f7ef45cbe9" target="_blank" rel="noopener"><span class="badge">note 無料</span><b>副業の申し込みボタンを押す前に見る、販売ページの確認チェック表</b></a>
+    <a class="rec" href="https://note.com/miwakemiwake/n/ne741726290a0" target="_blank" rel="noopener"><span class="badge">note 無料</span><b>SNSのDMで来た副業の勧誘、確認する3つのポイント（チェック表つき）</b></a>
+    <a class="rec" href="https://note.com/miwakemiwake" target="_blank" rel="noopener"><span class="badge">note</span><b>副業の「怪しい」を見分けるノート（ほかの記事）</b></a>
+    <a class="rec" href="https://note.com/quick_harte2469/n/na2b8727a3fa0" target="_blank" rel="noopener"><span class="badge pay">note 300円</span><b>【データ入力】今日の新着18件を読んだら、本当に入力の仕事は9件だけだった</b></a>
+  </div>
+  <div id="others"></div>
+</main>
+<footer>
+  <p>※決まった言葉があるかどうかを機械的に見ているだけです。印がない＝安全、印がある＝詐欺、ではありません。お金を払う前に、会社名・住所・特定商取引法の表示・解約方法を必ず確かめてください。</p>
+  <p>困ったときの相談先：消費者ホットライン「188」（いやや）</p>
+</footer>
+<script src="../common/apps.js"></script>
+<script src="ayashii.js"></script>
+</body>
+</html>
