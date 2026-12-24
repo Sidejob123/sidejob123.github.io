@@ -43,6 +43,11 @@ function result(k) {
   <div class="card"><p>${esc(t.d)}</p><p><b>最初の一歩：</b>${esc(t.first)}</p></div>
   <h2>まず読む記事</h2>${t.recs.map(rec).join('')}
   <a class="rec" href="../jikyu/"><span class="badge">NEW</span><b>⏱️ 副業の本当の時給計算</b><small>準備や移動の時間もふくめると、時給はいくら？</small></a>
+  <div class="card" style="border:2px solid var(--acc);text-align:center;padding:18px 14px;margin:12px 0">
+    <p style="font-weight:700;margin:0 0 6px">診断の結果が気になった方へ</p>
+    <p style="font-size:14px;color:#555;margin:0 0 12px">ococナラで、あなたの探し方に合った副業の進め方を個別に相談できます</p>
+    <a href="${LINKS.coconala}" target="_blank" rel="noopener" style="display:inline-block;padding:10px 22px;background:var(--acc);color:#fff;border-radius:9px;font-weight:700;text-decoration:none;font-size:15px">ococナラで相談を見る</a>
+  </div>
   <button class="btn" id="share">結果をシェア</button><button class="btn sub" id="retry">もう一度やる</button><div id="others"></div>`;
   document.getElementById('retry').onclick = () => { history.replaceState(null, '', location.pathname); ans = []; q(); };
   document.getElementById('share').onclick = () => shareResult(`私に合う副業の探し方は「${t.n}」でした${t.e}\n#副業診断`, location.origin + location.pathname + '#r=' + k, { big: t.n, emoji: t.e, sub: 'あなたに合う副業の探し方' });
