@@ -13,6 +13,8 @@ const SIZES = [70, 88, 106];
 const TITLES = [[30, '伝説の猫タワー'], [20, 'スカイツリー級'], [15, 'ちゅ〜るに届いた'], [10, '猫タワー建築士'], [6, '鏡もち職人'], [3, 'こたつ猫'], [0, '子猫見習い']];
 const MILES = { 5: '鏡もち', 10: '雪だるま', 15: '富士山', 20: 'スカイツリー', 30: '月' };
 
+let stars = 0, glued = 0;
+const SLOW_COST = 2, GLUE_COST = 4;
 let overTimer, tower, cur, falling, state, t, camY, camT, score, best = +(localStorage.getItem('nekoBest') || 0), msg, over, shake, nextSize;
 
 function resize() {
@@ -35,7 +37,7 @@ function newCat() {
 }
 
 function reset() {
-  clearTimeout(overTimer); tower = []; falling = []; t = 0; camY = 0; camT = 0; score = 0; msg = null; over = false; shake = 0; nextSize = null;
+  clearTimeout(overTimer); tower = []; falling = []; t = 0; camY = 0; camT = 0; score = 0; msg = null; over = false; shake = 0; nextSize = null; stars = 0; glued = 0;
   state = 'play'; newCat(); updHud();
 }
 
@@ -43,7 +45,16 @@ function updHud() {
   document.getElementById('hud').style.visibility = state === 'idle' ? 'hidden' : 'visible';
   $('score').textContent = score;
   $('best').textContent = best ? `じこベスト ${best}段` : '';
+  const show = state === 'play';
+  $('items').classList.toggle('hide', !show);
+  $('stars').textContent = '⭐'.repeat(Math.min(stars, 9)) || '⭐0';
+  $('bslow').disabled = stars < SLOW_COST || !cur || cur.phase !== 'swing' || cur.slow;
+  $('bglue').disabled = stars < GLUE_COST || tower.length < 2 || glued >= tower.length;
 }
+// 🐢ゆっくり：いまの猫のゆれを半分に（位置が飛ばないように位相を合わせる）
+function useSlow() { if (stars < SLOW_COST || !cur || cur.phase !== 'swing' || cur.slow) return; stars -= SLOW_COST; const ns = cur.sp * 0.45; cur.ph = t * cur.sp + cur.ph - t * ns; cur.sp = ns; cur.slow = true; FX.sound('coin'); say('🐢 ゆっくり', '#1971c2'); updHud(); }
+// 🧱かためる：いまの塔を1つのかたまりにして、下のほうは崩れなくする
+function useGlue() { if (stars < GLUE_COST || tower.length < 2 || glued >= tower.length) return; stars -= GLUE_COST; glued = tower.length; FX.sound('coin'); FX.buzz(30); say(`🧱 ${glued}段目までかためた！`, '#7048e8'); updHud(); }
 
 function drop() {
   if (state !== 'play' || cur.phase !== 'swing') return;
@@ -63,7 +74,7 @@ function land() {
   tower.push({ w: cur.w, h: cur.h, coat: cur.coat, x: cur.x, y: topY(), squash: 1 });
   // 重心チェック：段 j の上に乗っている全部の重心が、段 j の幅からはみ出したら崩れる
   const n = tower.length;
-  for (let j = -1; j < n - 1; j++) {
+  for (let j = Math.max(-1, glued - 1); j < n - 1; j++) {
     const sup = j < 0 ? BASE : tower[j];
     let m = 0, mx = 0;
     for (let k = j + 1; k < n; k++) { m += tower[k].w; mx += tower[k].w * tower[k].x; }
@@ -74,11 +85,13 @@ function land() {
       return finish(`${j + 2}段目から上が崩れた…`);
     }
   }
-  score = n; updHud(); shake = perfect ? 0.15 : 0.08; FX.sound(MILES[n] ? 'fanfare' : perfect ? 'coin' : 'drop'); FX.buzz(perfect ? 25 : 10); if (MILES[n]) FX.confetti(60);
+  const nice = Math.abs(off) < 12; if (nice) stars = Math.min(9, stars + 1);
+  score = n; shake = perfect ? 0.15 : 0.08; FX.sound(MILES[n] ? 'fanfare' : perfect ? 'coin' : 'drop'); FX.buzz(perfect ? 25 : 10); if (MILES[n]) FX.confetti(60);
   if (MILES[n]) say(`${n}段！ ${MILES[n]}の高さ`, '#7048e8');
-  else if (perfect) say('ぴったり！', '#2b8a3e');
+  else if (perfect) say('ぴったり！ ⭐+1', '#2b8a3e');
+  else if (nice) say('ナイス！ ⭐+1', '#2b8a3e');
   else if (Math.abs(off) > lim * 0.7) say(pick(['あぶない！', 'グラグラ…！']), '#e03131');
-  newCat();
+  newCat(); updHud();
 }
 
 function finish(why) {
@@ -174,6 +187,7 @@ function crane(x, y) {
   ctx.fillStyle = '#6b4423'; ctx.beginPath(); ctx.arc(x, y - 50, 5, 0, 7); ctx.fill();
 }
 
+function glueMark() { if (!glued || !tower[glued - 1]) return; const tp = tower[glued - 1]; ctx.strokeStyle = '#7048e8'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(tp.x - tp.w / 2 - 8, sy(tp.y + tp.h) - 2); ctx.lineTo(tp.x + tp.w / 2 + 8, sy(tp.y + tp.h) - 2); ctx.stroke(); ctx.setLineDash([]); }
 function frame(dt) {
   t += dt;
   // カメラ：一番上が画面の45%あたりに来るように
@@ -200,6 +214,7 @@ function frame(dt) {
     const sway = Math.sin(t * 2.4) * i * 0.35 * (0.3 + imb);
     cat(c.x + sway, sy(c.y), c.w, c.h, c.coat, i === tower.length - 1 && state === 'play' ? 'happy' : 'idle', 0, c.squash);
   });
+  glueMark();
   for (const f of falling) cat(f.x, sy(f.y), f.w, f.h, f.coat, 'scared', f.rot);
   if (cur) {
     if (cur.phase === 'swing') crane(cur.x, sy(cur.y + cur.h));
@@ -236,7 +251,8 @@ function frameIdle(dt) { // スタート画面の後ろ
   tower.forEach((c, i) => cat(c.x + Math.sin(t * 2 + i) * 2, sy(c.y), c.w, c.h, c.coat, 'idle'));
 }
 
-cv.addEventListener('pointerdown', (e) => { e.preventDefault(); drop(); });
+cv.addEventListener('pointerdown', (e) => { e.preventDefault(); drop(); updHud(); });
+$('bslow').addEventListener('click', useSlow); $('bglue').addEventListener('click', useGlue);
 addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); drop(); } });
 $('go').onclick = () => { $('start').classList.add('hide'); tower = null; reset(); };
 $('again').onclick = () => { $('over').classList.add('hide'); reset(); };

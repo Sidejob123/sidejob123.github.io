@@ -19,3 +19,11 @@ canvas { display: block; width: 100%; height: 100%; }
 .panel { max-height: 94%; overflow-y: auto; }
 .hide { display: none !important; }
 #toast { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); background: #3b2a1a; color: #fff; padding: 10px 16px; border-radius: 20px; font-size: 14px; }
+
+#items { position: absolute; left: 8px; right: 8px; bottom: 12px; display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
+#items.hide { display: none; }
+#stars { width: 100%; text-align: center; font-size: 14px; letter-spacing: 1px; text-shadow: 0 1px 0 #fff; }
+#items button { font: inherit; font-weight: 900; font-size: 15px; padding: 10px 14px; border-radius: 999px; border: 3px solid #6b4423; background: #fff3bf; color: #6b4423; box-shadow: 0 3px 0 #6b4423; }
+#items button:disabled { opacity: .35; box-shadow: none; }
+#items button:not(:disabled) { animation: itemglow 1.2s ease-in-out infinite; }
+@keyframes itemglow { 50% { background: #ffe066; } }
