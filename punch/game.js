@@ -1,34 +1,35 @@
-// 猫パンチ反射神経：9つの穴から出てくる猫だけをタップ。犬をタップしたら終わり、猫を3回逃しても終わり。だんだん速くなる。
+// 猫パンチ反射神経：9つの穴から出てくる猫だけをタップ。犬をたたく・猫を逃すと❤️-1（3つで終わり）。連続でたたくとコンボ倍率。だんだん速くなる。
 'use strict';
-const TITLES = [[60, '神の肉球'], [40, '猫パンチ名人'], [25, '反射神経○'], [12, 'ふつうの猫好き'], [0, 'のんびり屋']];
+const TITLES = [[150, '神の肉球'], [90, '猫パンチ名人'], [50, '反射神経○'], [20, 'ふつうの猫好き'], [0, 'のんびり屋']];
 let P, st = 'idle';
 const S = GameShell({
   id: 'punch', titles: TITLES, title: '🐾 猫パンチ反射神経', best: 'high',
-  howto: '穴から出てきた<b>猫だけタップ</b>！<br>🐶犬をタップしたらアウト。猫を3回逃してもアウト。',
+  howto: '穴から出てきた<b>猫だけタップ</b>！<br>つづけてたたくと<b>コンボ</b>で点が2倍・3倍に。<br>🐶犬をたたく・猫を逃すと❤️が1つ減ってコンボも0に。❤️3つで終わり。<br>あせって犬をたたくか、確実にいくか…が作戦！',
   video: { label: '猫の動画チャンネル（YouTube）', url: LINKS.ytNeko },
   onStart: start,
 });
 const HOLES = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) HOLES.push({ x: 70 + c * 110, y: 250 + r * 130 });
 
-function start() { P = { score: 0, miss: 0, t: 0, next: 0.6, pops: [], fx: [] }; st = 'play'; hud(); }
-function hud() { S.hud(P.score, '❤️'.repeat(3 - P.miss) + '🤍'.repeat(P.miss)); }
-const speed = () => Math.max(0.36, 1.25 - P.score * 0.016); // 出ている時間
+function start() { P = { score: 0, hits: 0, combo: 0, miss: 0, t: 0, next: 0.6, pops: [], fx: [] }; st = 'play'; hud(); }
+const mult = () => 1 + Math.min(3, Math.floor(P.combo / 5));
+function hud() { S.hud(P.score, '❤️'.repeat(3 - P.miss) + '🤍'.repeat(P.miss) + (P.combo >= 2 ? `　${P.combo}コンボ（×${mult()}）` : '')); }
+const speed = () => Math.max(0.36, 1.25 - P.hits * 0.016); // 出ている時間
 
 function step(dt) {
   P.t += dt; P.next -= dt;
   if (P.next <= 0) {
     const free = HOLES.map((h, i) => i).filter((i) => !P.pops.some((p) => p.i === i));
     if (free.length) {
-      const dogRate = Math.min(0.35, 0.12 + P.score * 0.006);
+      const dogRate = Math.min(0.35, 0.12 + P.hits * 0.006);
       const kind = Math.random() < dogRate ? 'dog' : Math.random() < 0.08 ? 'gold' : 'cat';
       P.pops.push({ i: pick(free), kind, coat: pick(COATS), t: 0, life: speed() * (kind === 'gold' ? 0.7 : 1), hit: false });
     }
-    P.next = Math.max(0.28, 0.85 - P.score * 0.012) * rnd(0.7, 1.2);
-    if (P.score > 15 && Math.random() < 0.3) P.next *= 0.4; // 2匹同時
+    P.next = Math.max(0.28, 0.85 - P.hits * 0.012) * rnd(0.7, 1.2);
+    if (P.hits > 15 && Math.random() < 0.3) P.next *= 0.4; // 2匹同時
   }
   for (const p of P.pops) p.t += dt;
   for (const p of P.pops.filter((p) => !p.hit && p.t > p.life)) {
-    if (p.kind !== 'dog') { P.miss++; S.sfx('bad'); S.buzz(60); P.fx.push({ x: HOLES[p.i].x, y: HOLES[p.i].y - 60, s: 'にげた…', c: '#868e96', t: 0 }); hud(); if (P.miss >= 3) return end('猫を3回逃した…'); }
+    if (p.kind !== 'dog') { P.miss++; P.combo = 0; S.sfx('bad'); S.buzz(60); P.fx.push({ x: HOLES[p.i].x, y: HOLES[p.i].y - 60, s: 'にげた…', c: '#868e96', t: 0 }); hud(); if (P.miss >= 3) return end('❤️がなくなった…'); }
   }
   P.pops = P.pops.filter((p) => (p.hit ? p.t < p.hitT + 0.25 : p.t <= p.life));
 }
@@ -38,14 +39,15 @@ S.onTap((x, y) => {
   const p = P.pops.find((p) => !p.hit && Math.hypot(HOLES[p.i].x - x, HOLES[p.i].y - 25 - y) < 58);
   if (!p) return;
   p.hit = true; p.hitT = p.t;
-  if (p.kind === 'dog') { S.sfx('bad'); S.buzz(150); P.fx.push({ x, y: y - 40, s: 'ワン！', c: '#e03131', t: 0 }); return end('犬をタップしてしまった…'); }
-  const add = p.kind === 'gold' ? 5 : 1; S.sfx(add > 1 ? 'coin' : 'good'); S.buzz(10); P.score += add; hud();
-  P.fx.push({ x, y: y - 40, s: add > 1 ? '+5 金の猫！' : pick(['ニャ！', '+1', 'ぽふっ']), c: add > 1 ? '#f59f00' : '#e8590c', t: 0 });
+  if (p.kind === 'dog') { S.sfx('bad'); S.buzz(150); P.miss++; P.combo = 0; P.fx.push({ x, y: y - 40, s: 'ワン！ ❤️-1', c: '#e03131', t: 0 }); hud(); if (P.miss >= 3) end('犬をたたいて❤️がなくなった…'); return; }
+  P.hits++; P.combo++; const m = mult(), add = (p.kind === 'gold' ? 5 : 1) * m; S.sfx(p.kind === 'gold' ? 'coin' : 'good'); S.buzz(10); P.score += add; hud();
+  if (P.combo % 5 === 0 && m <= 4) P.fx.push({ x: S.W / 2, y: 190, s: `${P.combo}コンボ！ ×${m}`, c: '#7048e8', t: 0 });
+  P.fx.push({ x, y: y - 40, s: p.kind === 'gold' ? `+${add} 金の猫！` : `+${add}`, c: p.kind === 'gold' ? '#f59f00' : '#e8590c', t: 0 });
 });
 
 function end(why) {
   st = 'over'; const sc = P.score;
-  setTimeout(() => S.over({ score: sc, label: `${sc}匹`, title: TITLES.find(([n]) => sc >= n)[1], why, share: `猫パンチ反射神経で${sc}匹タップしました🐾` }), 700);
+  setTimeout(() => S.over({ score: sc, label: `${sc}点`, title: TITLES.find(([n]) => sc >= n)[1], why, share: `猫パンチ反射神経で${sc}点とりました🐾（コンボが大事）` }), 700);
 }
 
 function draw() {

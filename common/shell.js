@@ -62,7 +62,7 @@ ${opts.video ? `<a class="gl" href="${opts.video.url}" target="_blank" rel="noop
       const hist = JSON.parse(localStorage.getItem(hkey) || '[]'); hist.push(score); while (hist.length > 10) hist.shift(); localStorage.setItem(hkey, JSON.stringify(hist));
       const lbl = String(label ?? score);
       const u = lbl.replace(/^[\d,.\s]+/, '').replace(/連続$/, ''); if (/^[\d,.]/.test(lbl) && u.length <= 5) localStorage.setItem('unit-' + opts.id, u);
-      $('gwhy').textContent = why || '';
+      $('gwhy').innerHTML = why || '';
       FX.countUp($('gscore'), lbl);
       $('gtitle').textContent = title ? '称号：' + title : '';
       $('gnew').innerHTML = better && b !== null ? '<span class="gnew">じこベスト更新！</span>' : '';

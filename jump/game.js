@@ -6,9 +6,9 @@ const GY = 560;
 let G, st = 'idle';
 const S = GameShell({
   id: 'jump', titles: TITLES, title: '🐈 猫ジャンプ', best: 'high', fmt: (b) => `${b}m`,
-  howto: '<b>タップでジャンプ</b>（空中でもう1回できる）。<br>きゅうり🥒・そうじ機🤖・お風呂🛁をよけて、どこまで走れる？',
+  howto: '<b>タップでジャンプ</b>（空中でもう1回できる）。<br>きゅうり🥒・そうじ機🤖・お風呂🛁をよけて、どこまで走れる？<br><b>🐟を3匹とるとバリア🛡</b>（1回ぶつかっても平気・2つまで）。高い所の魚をねらうか、安全にいくか…が作戦！',
   video: { label: '猫の動画チャンネル（YouTube）', url: LINKS.ytNeko },
-  onStart: () => { G = { x: 80, y: 0, vy: 0, jumps: 0, dist: 0, sp: 260, obs: [], next: 1.2, t: 0, coat: pick(COATS), fish: [] }; st = 'play'; },
+  onStart: () => { G = { x: 80, y: 0, vy: 0, jumps: 0, dist: 0, sp: 260, obs: [], next: 1.2, t: 0, coat: pick(COATS), fish: [], fishN: 0, shield: 0, inv: 0 }; st = 'play'; },
 });
 S.onTap(() => { if (st === 'play' && G.jumps < 2) { S.sfx('jump'); G.vy = G.jumps ? 560 : 640; G.jumps++; } });
 addEventListener('keydown', (e) => { if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (st === 'play' && G.jumps < 2) { G.vy = G.jumps ? 560 : 640; G.jumps++; } } });
@@ -27,8 +27,12 @@ function step(dt) {
   for (const f of G.fish) f.x -= G.sp * dt; G.fish = G.fish.filter((f) => f.x > -40 && !f.got);
   // あたり判定（少しゆるめ）
   const cx = G.x, cy = G.y + 18;
-  for (const o of G.obs) if (Math.abs(o.x - cx) < (o.w + 50) / 2 - 10 && Math.abs(o.y + o.h / 2 - cy) < (o.h + 34) / 2 - 8) return end(o);
-  for (const f of G.fish) if (Math.abs(f.x - cx) < 34 && Math.abs(f.y - cy) < 34) { f.got = true; S.sfx('coin'); G.dist += 20; G.pop = { t: 0 }; }
+  if (G.inv > 0) G.inv -= dt;
+  for (const o of G.obs) if (G.inv <= 0 && Math.abs(o.x - cx) < (o.w + 50) / 2 - 10 && Math.abs(o.y + o.h / 2 - cy) < (o.h + 34) / 2 - 8) {
+    if (G.shield > 0) { G.shield--; G.inv = 1.0; o.x = -200; S.sfx('drop'); S.buzz(40); G.pop = { t: 0, s: '🛡バリアでセーフ！' }; continue; }
+    return end(o);
+  }
+  for (const f of G.fish) if (Math.abs(f.x - cx) < 34 && Math.abs(f.y - cy) < 34) { f.got = true; S.sfx('coin'); G.dist += 20; G.fishN++; if (G.fishN % 3 === 0 && G.shield < 2) { G.shield++; S.sfx('good'); G.pop = { t: 0, s: '🛡バリアゲット！' }; } else G.pop = { t: 0 }; }
 }
 function end(o) {
   st = 'over'; S.sfx('bad'); S.buzz(120); const sc = Math.floor(G.dist);
@@ -45,9 +49,12 @@ function draw() {
   for (const f of G.fish) { ctx.font = '30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🐟', f.x, GY - f.y + 10); }
   for (const o of G.obs) { ctx.font = `${o.h + 6}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText(o.e, o.x, GY - o.y - 2); }
   const run = st === 'play' && G.y === 0 ? Math.sin(G.t * 22) * 3 : 0;
+  if (G.shield > 0) { ctx.strokeStyle = G.shield > 1 ? '#7048e8' : '#4dabf7'; ctx.lineWidth = 4; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.arc(G.x, GY - G.y + run - 20, 44, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+  if (G.inv > 0 && Math.floor(G.inv * 10) % 2) ctx.globalAlpha = 0.4;
   drawCat(ctx, G.x, GY - G.y + run, 64, 38, G.coat, st === 'over' ? 'scared' : G.y > 0 ? 'happy' : 'idle', G.y > 0 ? -0.15 : 0);
-  if (G.pop && G.pop.t < 0.6) { G.pop.t += 1 / 60; textOut(ctx, '+20m 🐟', G.x + 40, GY - G.y - 70 - G.pop.t * 30, 20, '#1971c2'); }
-  S.hud(`${Math.floor(G.dist)}m`, '');
+  if (G.pop && G.pop.t < 0.6) { G.pop.t += 1 / 60; ctx.globalAlpha = 1; textOut(ctx, G.pop.s || '+20m 🐟', Math.min(S.W - 90, G.x + 60), GY - G.y - 70 - G.pop.t * 30, 20, '#1971c2'); }
+  ctx.globalAlpha = 1;
+  S.hud(`${Math.floor(G.dist)}m`, `🐟${G.fishN % 3}/3 でバリア　${'🛡'.repeat(G.shield)}`);
   if (G.t < 2.5 && st === 'play') textOut(ctx, '👆 タップでジャンプ', W / 2, 300, 24, '#6b4423');
 }
 S.loop((dt) => { if (st === 'play') step(dt); draw(); if (st === 'idle') S.hud(null); });

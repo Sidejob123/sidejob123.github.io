@@ -10,7 +10,7 @@ window.APPS = [
   { id: 'furimuku', path: 'furimuku/', emoji: '🙈', name: 'ボス猫がふりむくまで', desc: '見つからずに、ちゅ〜るまで近づけ', cat: 'game', isNew: true },
   { id: 'neko', path: 'neko/', emoji: '🐱', name: '猫タワー', desc: 'ゆれる猫をタップで落として、どこまで積めるか', cat: 'game' },
   { id: 'gate', path: 'gate/', emoji: '🚪', name: '猫が増えるゲート', desc: '左か右か。猫を増やしてボスに勝て', cat: 'game', isNew: true },
-  { id: 'race', path: 'race/', emoji: '🔮', name: '猫ビー玉レース予想', desc: 'どの猫が1着？ 当てて連勝をのばそう', cat: 'game', isNew: true },
+  { id: 'race', path: 'race/', emoji: '🐾', name: '猫ビー玉レース', desc: '肉球パンチで応援して1着に。いつ使うかが作戦', cat: 'game', isNew: true },
   { id: 'punch', path: 'punch/', emoji: '🐾', name: '猫パンチ反射神経', desc: '出てきた猫だけタップ。犬はダメ', cat: 'game', isNew: true },
   { id: 'merge', path: 'merge/', emoji: '🧶', name: '子猫を合体', desc: '同じ猫を合わせて大きく。どこまで育つ？', cat: 'game', isNew: true },
   { id: 'nekoshindan', path: 'nekoshindan/', emoji: '🐈', name: 'あなたを猫にたとえると', desc: '6問で分かる、あなたの中の猫', cat: 'shindan', isNew: true },

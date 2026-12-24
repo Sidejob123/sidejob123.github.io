@@ -1,14 +1,15 @@
-// 猫ビー玉レース予想：6匹のうち1着を当てる。当たれば連勝が続き、外れたら終わり。ころがり方は毎回ちがう（物理で計算）。
+// 猫ビー玉レース：応援する猫を選び、レース中は肉球パンチ（数に限り・勝つと+1・持ちこし可）で押して1着をめざす。連勝が進むとライバルもパンチする。
 'use strict';
 const NAMES = ['ミケ', 'シロ', 'クロ', 'グレ', 'きなこ', 'チャコ'];
 const TITLES = [[5, '猫レースの神'], [3, '予想の達人'], [2, '勘がいい'], [1, 'ビギナーズラック'], [0, '観戦好き']];
 const LEN = 2600; // コースの長さ
-let R, st = 'idle', streak = 0, tmr;
+let R, st = 'idle', streak = 0, tmr, paws = 3;
+const PAW_MAX = 6, GHOST = 0.3; // パンチ中はピンと板をすり抜ける
 const S = GameShell({
-  id: 'race', titles: TITLES, countdown: false, title: '🔮 猫ビー玉レース予想', best: 'high',
-  howto: '6匹の猫ビー玉のうち、<b>1着になる猫をタップ</b>して予想しよう。<br>当たれば次のレースへ。何連勝できる？',
+  id: 'race', titles: TITLES, countdown: false, title: '🐾 猫ビー玉レース', best: 'high',
+  howto: '① 1着にしたい猫をタップして選ぶ<br>② レース中に画面をタップすると<b>🐾肉球パンチ</b>。自分の猫がピンや板を<b>すり抜けて</b>ぐんと進む<br>③ パンチは数に限りあり。<b>使わずに勝つと次のレースに持ちこせる</b><br>2レース目からライバルもパンチしてくるよ。いつ使うかが作戦！',
   video: { label: '猫ビー玉レースの動画（YouTube）', url: LINKS.ytNeko },
-  onStart: () => { clearTimeout(tmr); streak = 0; setup(); },
+  onStart: () => { clearTimeout(tmr); streak = 0; paws = 3; setup(); },
 });
 
 function setup() {
@@ -25,8 +26,11 @@ function setup() {
   for (let i = pegs.length - 1; i >= 0; i--) if (bars.some((b) => segD(pegs[i], b) < 50)) pegs.splice(i, 1);
   const slots = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5); // スタート位置は毎回くじ
   const balls = NAMES.map((n, i) => ({ n, coat: COATS[i], x: 45 + slots[i] * 54, y: 120, vx: 0, vy: 0, r: 17, fin: 0 }));
-  R = { pegs, bars, balls, cam: 0, t: 0, pickI: -1, order: [] };
-  st = 'pick'; S.hud(streak ? `${streak}連勝中` : '予想しよう', 'タップで1着を選ぶ');
+  R = { pegs, bars, balls, cam: 0, t: 0, pickI: -1, order: [], pops: [], rivalT: [] };
+  // ライバルのパンチ：連勝が進むほど回数がふえる（いつ押すかはランダム）
+  const nRival = Math.min(6, Math.max(0, streak) * 1);
+  for (let i = 0; i < nRival; i++) R.rivalT.push(rnd(1.2, 7));
+  st = 'pick'; hudPick();
 }
 
 S.onTap((x, y) => {
@@ -34,7 +38,18 @@ S.onTap((x, y) => {
   let bi = -1, bd = 40;
   R.balls.forEach((b, i) => { const d = Math.hypot(b.x - x, b.y - R.cam - y); if (d < bd) { bd = d; bi = i; } });
   if (bi < 0 && y > 60 && y < 220) R.balls.forEach((b, i) => { if (Math.abs(b.x - x) < 27) bi = i; }); // 玉の真上・真下をタップしても選べる
-  if (bi >= 0) { S.sfx('tap'); R.pickI = bi; st = 'run'; R.t = 0; S.hud(`${NAMES[bi]}を予想`, streak ? `${streak}連勝中` : ''); }
+  if (bi >= 0) { S.sfx('tap'); R.pickI = bi; st = 'run'; R.t = 0; R.used = 0; hudRun(); }
+});
+function hudPick() { S.hud(streak ? `${streak}連勝中` : 'どの猫を応援？', `🐾肉球パンチ ${paws}回（持ちこし可）`); }
+function hudRun() { S.hud('🐾'.repeat(paws) || '🐾0', `${NAMES[R.pickI]}を応援中・画面タップでパンチ`); }
+function push(b, dir, who) {
+  b.vx = dir * 200; b.vy = Math.max(b.vy, 0) + 280; b.still = 0; b.ghost = GHOST;
+  R.pops.push({ x: b.x, y: b.y, t: 0, text: who ? `${who}もパンチ！` : '🐾パンチ！', me: !who });
+}
+// レース中のタップ＝自分の猫をタップした側へ押す
+S.onTap((x) => {
+  if (st !== 'run' || paws <= 0 || R.t < 0.2) return; const b = R.balls[R.pickI]; if (b.fin) return;
+  paws--; R.used++; push(b, x < b.x ? -1 : 1); S.sfx('jump'); S.buzz(15); hudRun();
 });
 
 function physics(dt) {
@@ -45,6 +60,7 @@ function physics(dt) {
     b.x += b.vx * dt; b.y += b.vy * dt;
     if (b.x < 20 + b.r) { b.x = 20 + b.r; b.vx = Math.abs(b.vx) * 0.6; }
     if (b.x > S.W - 20 - b.r) { b.x = S.W - 20 - b.r; b.vx = -Math.abs(b.vx) * 0.6; }
+    if (b.ghost > 0) { b.ghost -= dt; } else {
     for (const p of R.pegs) {
       const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy), m = b.r + p.r;
       if (d < m && d > 0) { const nx = dx / d, ny = dy / d; b.x = p.x + nx * m; b.y = p.y + ny * m; const vn = b.vx * nx + b.vy * ny; if (vn < 0) { b.vx -= 1.6 * vn * nx; b.vy -= 1.6 * vn * ny; b.vx += rnd(-25, 25); } }
@@ -54,6 +70,7 @@ function physics(dt) {
       const tt = Math.max(0, Math.min(1, ((b.x - s.x1) * ax + (b.y - s.y1) * ay) / L2));
       const px = s.x1 + ax * tt, py = s.y1 + ay * tt, dx = b.x - px, dy = b.y - py, d = Math.hypot(dx, dy);
       if (d < b.r + 4 && d > 0) { const nx = dx / d, ny = dy / d; b.x = px + nx * (b.r + 4); b.y = py + ny * (b.r + 4); const vn = b.vx * nx + b.vy * ny; if (vn < 0) { b.vx -= 1.3 * vn * nx; b.vy -= 1.3 * vn * ny; } }
+    }
     }
     const sp = Math.hypot(b.vx, b.vy); if (sp > 700) { b.vx *= 700 / sp; b.vy *= 700 / sp; }
     // 止まったままの玉は軽くつつく
@@ -72,6 +89,7 @@ function step(dt) {
   if (st === 'run') {
     R.t += dt;
     for (let k = 0; k < 4; k++) physics(dt / 4);
+    for (let i = R.rivalT.length - 1; i >= 0; i--) if (R.t >= R.rivalT[i]) { R.rivalT.splice(i, 1); const c = R.balls.filter((b, j) => j !== R.pickI && !b.fin); if (c.length) { const b = pick(c); push(b, Math.random() < 0.5 ? -1 : 1, b.n); } }
     const lead = Math.max(...R.balls.filter((b) => !b.fin).map((b) => b.y), R.order.length ? LEN : 0);
     R.cam += (Math.min(LEN - S.H + 150, lead - S.H * 0.55) - R.cam) * Math.min(1, dt * 5);
     if (R.order.length && !R.firstT) R.firstT = R.t;
@@ -83,9 +101,9 @@ function result() {
   st = 'result';
   const win = R.order[0] || R.balls.slice().sort((a, b) => b.y - a.y)[0];
   const hit = R.balls.indexOf(win) === R.pickI;
-  R.msg = hit ? `🎯 的中！ 1着は${win.n}` : `ざんねん… 1着は${win.n}`;
-  if (hit) { streak++; S.sfx('fanfare'); S.buzz(30); FX.confetti(50); tmr = setTimeout(setup, 1800); }
-  else tmr = setTimeout(() => S.over({ score: streak, label: `${streak}連勝`, title: TITLES.find(([n]) => streak >= n)[1], why: `予想は${NAMES[R.pickI]}、1着は${win.n}でした`, share: `猫ビー玉レース予想で${streak}連勝しました🔮（6匹から1着当て）` }), 1600);
+  R.msg = hit ? `🏆 ${win.n}が1着！` : `ざんねん… 1着は${win.n}`;
+  if (hit) { streak++; paws = Math.min(PAW_MAX, paws + 1); R.msg2 = `🐾パンチ+1（のこり${paws}回）`; S.sfx('fanfare'); S.buzz(30); FX.confetti(50); tmr = setTimeout(setup, 2000); }
+  else tmr = setTimeout(() => S.over({ score: streak, label: `${streak}連勝`, title: TITLES.find(([n]) => streak >= n)[1], why: `応援したのは${NAMES[R.pickI]}、1着は${win.n}でした（パンチ${R.used}回使用）`, share: `猫ビー玉レースで${streak}連勝しました🐾（肉球パンチは作戦しだい）` }), 1600);
 }
 
 function draw() {
@@ -99,14 +117,16 @@ function draw() {
   const fy = LEN - cam; if (fy < H + 20) { for (let x = 20; x < W - 20; x += 20) { ctx.fillStyle = ((x / 20) % 2) ? '#000' : '#fff'; ctx.fillRect(x, fy, 20, 14); } textOut(ctx, 'ゴール', W / 2, fy + 50, 26, '#e03131'); }
   R.balls.forEach((b, i) => {
     const y = Math.min(b.y, LEN + 40 + b.fin * 4) - cam;
+    if (b.ghost > 0) { ctx.fillStyle = '#ffe06688'; ctx.beginPath(); ctx.arc(b.x, y, b.r + 12, 0, 7); ctx.fill(); }
     if (i === R.pickI) { ctx.strokeStyle = '#f59f00'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(b.x, y, b.r + 6, 0, 7); ctx.stroke(); }
     ctx.fillStyle = b.coat.b; ctx.strokeStyle = '#3b2a1a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, y, b.r, 0, 7); ctx.fill(); ctx.stroke();
     drawCat(ctx, b.x, y + b.r * 0.55, b.r * 1.5, b.r * 1.05, b.coat, st === 'run' ? (b.fin ? 'happy' : 'scared') : 'idle', b.vx * 0.002);
     ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#1f2937'; ctx.fillText(b.n, b.x, y - b.r - 8);
   });
-  if (st === 'pick') { textOut(ctx, '👆 1着になる猫をタップ', W / 2, 250, 24, '#e8590c'); textOut(ctx, streak ? `いま ${streak}連勝中！` : '6匹から1匹', W / 2, 290, 20, '#495057'); }
+  if (st === 'pick') { textOut(ctx, '👆 応援する猫をタップ', W / 2, 250, 24, '#e8590c'); textOut(ctx, `🐾パンチ ${paws}回・ライバルのパンチ ${R.rivalT.length}回`, W / 2, 288, 18, '#495057'); textOut(ctx, '引っかかったらパンチですり抜け！', W / 2, 318, 16, '#868e96'); }
+  for (const p of R.pops) { p.t += 1 / 60; if (p.t < 1) { ctx.globalAlpha = 1 - p.t; textOut(ctx, p.text, Math.min(W - 70, Math.max(70, p.x)), p.y - cam - 30 - p.t * 40, p.me ? 24 : 18, p.me ? '#e8590c' : '#7048e8'); ctx.globalAlpha = 1; } }
   if (st === 'run') { const ord = R.balls.slice().sort((a, b) => (a.fin || 99) - (b.fin || 99) || b.y - a.y); ctx.fillStyle = '#fffd'; ctx.beginPath(); ctx.roundRect(8, H - 44, W - 16, 36, 10); ctx.fill(); ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#1f2937'; ctx.fillText('いまの順番：' + ord.slice(0, 4).map((b) => b.n).join(' → '), 18, H - 20); }
-  if (st === 'result' && R.msg) textOut(ctx, R.msg, W / 2, H * 0.4, 30, R.msg.startsWith('🎯') ? '#2b8a3e' : '#e03131');
+  if (st === 'result' && R.msg) textOut(ctx, R.msg, W / 2, H * 0.4, 30, R.msg.startsWith('🏆') ? '#2b8a3e' : '#e03131'); if (st === 'result' && R.msg2) textOut(ctx, R.msg2, W / 2, H * 0.4 + 40, 20, '#e8590c');
 }
 
 S.loop((dt) => {
