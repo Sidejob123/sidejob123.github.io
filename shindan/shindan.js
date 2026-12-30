@@ -11,7 +11,7 @@ const TYPES = {
     recs: [
       { k: 'pay', label: 'note 980円', title: 'Copilotを200人の会社員に広めた担当者のFAQ集：社内で一番よく聞かれる9問と、私の実際の答え', url: 'https://note.com/light_tern636/n/n9ec6827b3d1b' },
       { k: 'pay', label: 'note 980円', title: 'カスタムGPTで作っていたボットをClaudeで作り直す：移行チェックリスト（有料版）', url: 'https://note.com/light_tern636/n/n8beabc15cc2f' },
-      { k: 'cc', label: 'ココナラ', title: 'ChatGPTとCopilotを60分で教えます', url: 'https://coconala.com/services/4209036' },
+      { k: 'cc', label: 'ココナラ', title: 'Copilot・AIの困りごとに30分で答えます', url: 'https://coconala.com/services/4209036' },
     ],
   },
   excel: {
@@ -123,8 +123,8 @@ function result(key, scores) {
     <a class="rec" href="${YT_MAIN}" target="_blank" rel="noopener"><span class="badge yt">YouTube</span><b>AIに副業を任せてみた記録（動画）</b><small>うまくいったこと・事故ったことをそのまま出しています</small></a>
     <div class="card" style="border:2px solid var(--acc);text-align:center;padding:18px 14px;margin:12px 0">
       <p style="font-weight:700;margin:0 0 6px">診断の結果が気になった方へ</p>
-      <p style="font-size:14px;color:#555;margin:0 0 12px">ococナラで、このタイプに合った進め方を個別に相談できます</p>
-      <a href="${CC_PROFILE}" target="_blank" rel="noopener" style="display:inline-block;padding:10px 22px;background:var(--acc);color:#fff;border-radius:9px;font-weight:700;text-decoration:none;font-size:15px">ococナラで相談を見る</a>
+      <p style="font-size:14px;color:#555;margin:0 0 12px">ココナラで、このタイプに合った進め方を個別に相談できます</p>
+      <a href="${CC_PROFILE}" target="_blank" rel="noopener" style="display:inline-block;padding:10px 22px;background:var(--acc);color:#fff;border-radius:9px;font-weight:700;text-decoration:none;font-size:15px">ココナラで相談を見る</a>
     </div>
     <button class="btn" id="share">結果をシェア</button>
     <button class="btn sub" id="retry">もう一度診断する</button>

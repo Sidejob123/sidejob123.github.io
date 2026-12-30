@@ -37,12 +37,12 @@ function result(sel) {
   <h2>くわしい使い方</h2>
   <a class="rec" href="https://note.com/light_tern636/n/n9ec6827b3d1b" target="_blank" rel="noopener"><span class="badge pay">note 980円</span><b>Copilotを200人の会社員に広めた担当者のFAQ集：社内で一番よく聞かれる9問と、私の実際の答え</b></a>
   <a class="rec" href="https://note.com/light_tern636/n/n10e8f3f9f62b" target="_blank" rel="noopener"><span class="badge pay">note 100円</span><b>【点検は3か所】Power Automate × Excel 転記フローが動かない時の手順</b></a>
-  <a class="rec" href="https://coconala.com/services/4209036" target="_blank" rel="noopener"><span class="badge cc">ココナラ</span><b>ChatGPTとCopilotを60分で教えます</b></a>
+  <a class="rec" href="https://coconala.com/services/4209036" target="_blank" rel="noopener"><span class="badge cc">ココナラ</span><b>Copilot・AIの困りごとに30分で答えます</b></a>
   <a class="rec" href="${LINKS.ytMain}" target="_blank" rel="noopener"><span class="badge yt">YouTube</span><b>AIに副業を任せてみた記録（動画）</b><small>任せてうまくいったこと・事故ったことをそのまま</small></a>
   <div class="card" style="border:2px solid var(--acc);text-align:center;padding:18px 14px;margin:12px 0">
     <p style="font-weight:700;margin:0 0 6px">診断の結果が気になった方へ</p>
-    <p style="font-size:14px;color:#555;margin:0 0 12px">ococナラで、AIの使い方を個別に相談できます</p>
-    <a href="https://coconala.com/services/4209036" target="_blank" rel="noopener" style="display:inline-block;padding:10px 22px;background:var(--acc);color:#fff;border-radius:9px;font-weight:700;text-decoration:none;font-size:15px">ococナラで相談を見る</a>
+    <p style="font-size:14px;color:#555;margin:0 0 12px">ココナラで、AIの使い方を個別に相談できます</p>
+    <a href="https://coconala.com/services/4209036" target="_blank" rel="noopener" style="display:inline-block;padding:10px 22px;background:var(--acc);color:#fff;border-radius:9px;font-weight:700;text-decoration:none;font-size:15px">ココナラで相談を見る</a>
   </div>
   <button class="btn" id="share">結果をシェア</button><button class="btn sub" id="retry">選び直す</button><div id="others"></div>`;
   document.getElementById('retry').onclick = () => { on = new Set(picked); history.replaceState(null, '', location.pathname); showTop(); };
