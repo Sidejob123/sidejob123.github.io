@@ -14,11 +14,12 @@ const S = GameShell({
 });
 const N = 4, CELL = 78, GX = (S.W - CELL * N) / 2, GY = 170;
 
-function start() { M = { g: Array.from({ length: N }, () => Array(N).fill(-1)), score: 0, top: 0, anim: [], t: 0 }; add(); add(); st = 'play'; hud(); }
-function hud() { S.hud(M.score, `いちばん大きい猫：${LV[M.top][0]}`); }
+function start() { M = { g: Array.from({ length: N }, () => Array(N).fill(-1)), score: 0, top: 0, anim: [], t: 0, mv: 80, left: 90 }; add(); add(); st = 'play'; hud(); }
+function hud() { S.hud(M.score, S.rule === 'limit' ? `のこり ${M.mv}手` : S.rule === 'timer' ? `のこり ${Math.ceil(M.left)}秒` : `いちばん大きい猫：${LV[M.top][0]}`); }
+function fin(w) { if (st !== 'play') return; st = 'over'; const sc = M.score; setTimeout(() => S.over({ score: sc, label: `${sc}点`, title: LV[M.top][0], why: `${w}いちばん大きい猫：${LV[M.top][0]}（${M.top + 1}段目）`, share: `子猫を合体で「${LV[M.top][0]}」まで育てました🧶 ${sc}点` }), 600); }
 function add() {
   const free = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (M.g[r][c] < 0) free.push([r, c]);
-  if (!free.length) return; const [r, c] = pick(free); M.g[r][c] = Math.random() < 0.88 ? 0 : 1; M.anim.push({ r, c, t: 0, kind: 'new' });
+  if (!free.length) return; const [r, c] = pick(free); M.g[r][c] = S.rule === 'mix' ? pick([0, 0, 1, 1, 2, 3]) : Math.random() < 0.88 ? 0 : 1; M.anim.push({ r, c, t: 0, kind: 'new' });
 }
 function move(dir) { // 0左 1右 2上 3下
   if (st !== 'play') return;
@@ -35,8 +36,8 @@ function move(dir) { // 0左 1右 2上 3下
   if (!moved) return;
   if (merged.length) { S.sfx(merged.some((m) => m[2] >= 6) ? 'coin' : 'drop'); S.buzz(8); }
   for (const [k, i, v] of merged) { const [r, c] = cell(dir, k, i); M.anim.push({ r, c, t: 0, kind: 'merge', v }); }
-  add(); hud();
-  if (!canMove()) { st = 'over'; const sc = M.score; setTimeout(() => S.over({ score: sc, label: `${sc}点`, title: LV[M.top][0], why: `いちばん大きい猫：${LV[M.top][0]}（${M.top + 1}段目）`, share: `子猫を合体で「${LV[M.top][0]}」まで育てました🧶 ${sc}点` }), 600); }
+  add(); M.mv--; hud();
+  if (S.rule === 'limit' && M.mv <= 0) fin('80手で終わり！'); else if (!canMove()) fin('');
 }
 function cell(dir, k, i) { return dir === 0 ? [k, i] : dir === 1 ? [k, N - 1 - i] : dir === 2 ? [i, k] : [N - 1 - i, k]; }
 function canMove() {
@@ -59,6 +60,7 @@ function draw(dt) {
   ctx.fillStyle = '#fff0f6'; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = '#d6336c'; ctx.beginPath(); ctx.roundRect(GX - 8, GY - 8, CELL * N + 16, CELL * N + 16, 16); ctx.fill();
   if (!M) return;
+  if (st === 'play' && S.rule === 'timer') { M.left = Math.max(0, M.left - dt); hud(); if (!M.left) fin('90秒で終わり！'); }
   M.t += dt; for (const a of M.anim) a.t += dt; M.anim = M.anim.filter((a) => a.t < 0.25);
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const x = GX + c * CELL, y = GY + r * CELL; ctx.fillStyle = '#ffdeeb'; ctx.beginPath(); ctx.roundRect(x + 3, y + 3, CELL - 6, CELL - 6, 10); ctx.fill();

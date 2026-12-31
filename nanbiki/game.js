@@ -9,11 +9,11 @@ const S = GameShell({
   onStart: () => { G = { lv: 0, fx: [], life: 3, hint: 0, streak: 0 }; round(); },
 });
 function round() {
-  const lv = G.lv, n = Math.min(14, 3 + Math.floor(lv * 0.8) + Math.floor(Math.random() * 3));
-  const dogs = lv >= 2 ? Math.floor(Math.random() * Math.min(4, 1 + lv / 3)) : 0;
+  const lv = G.lv, bk = S.rule === 'black', fl = S.rule === 'flash', n = Math.min(bk ? 9 : fl ? 8 : 14, (bk ? 1 : 3) + Math.floor(lv * (bk || fl ? 0.4 : 0.8)) + Math.floor(Math.random() * 3)), wh = COATS.filter((_, k) => k !== 2);
+  const dogs = bk ? Math.min(8, 3 + Math.floor(lv / 2)) : lv >= 2 ? Math.floor(Math.random() * Math.min(4, 1 + lv / 3)) : 0;
   const items = [], ok = (x, y) => items.every((it) => Math.hypot(it.x - x, it.y - y) > 52);
-  for (let k = 0; k < n + dogs; k++) { let x, y, tries = 0; do { x = rnd(45, S.W - 45); y = rnd(200, 600); } while (!ok(x, y) && ++tries < 60); items.push({ x, y, dog: k >= n, coat: pick(COATS), s: rnd(0.75, 1.15) }); }
-  const show = Math.max(0.7, 1.8 - lv * 0.08);
+  for (let k = 0; k < n + dogs; k++) { let x, y, tries = 0; do { x = rnd(45, S.W - 45); y = rnd(200, 600); } while (!ok(x, y) && ++tries < 60); items.push({ x, y, dog: !bk && k >= n, coat: bk ? (k < n ? COATS[2] : pick(wh)) : pick(COATS), s: rnd(0.75, 1.15), vx: S.rule === 'move' ? rnd(-34, 34) : 0, vy: S.rule === 'move' ? rnd(-34, 34) : 0 }); }
+  const show = fl ? 0.6 : Math.max(0.7, 1.8 - lv * 0.08);
   const ch = new Set([n]); while (ch.size < 4) { const d = n + pick([-3, -2, -1, 1, 2, 3]); if (d > 0) ch.add(d); }
   G.q = { n, items, show, t: 0, choices: [...ch].sort((a, b) => a - b), pick: null };
   st = 'count'; G.ready = 1.0; hud();
@@ -36,15 +36,15 @@ function draw(dt) {
   if (!G) { for (let i = 0; i < 6; i++) drawCat(ctx, 60 + (i % 3) * 120, 300 + Math.floor(i / 3) * 90, 70, 42, COATS[i]); return; }
   const q = G.q;
   if (st === 'count') {
-    if (G.ready > 0) { G.ready -= dt; textOut(ctx, G.ready > 0.5 ? 'よーい…' : 'みて！', W / 2, 380, 40, '#0ca678'); return; }
+    if (G.ready > 0) { G.ready -= dt; textOut(ctx, G.ready > 0.5 ? 'よーい…' : S.rule === 'black' ? '黒猫だけ！' : 'みて！', W / 2, 380, 40, '#0ca678'); return; }
     q.t += dt;
-    for (const it of q.items) { if (it.dog) { ctx.font = `${50 * it.s}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('🐶', it.x, it.y + 16); } else drawCat(ctx, it.x, it.y + 20, 66 * it.s, 40 * it.s, it.coat); }
+    for (const it of q.items) { it.x += it.vx * dt; it.y += it.vy * dt; if (it.dog) { ctx.font = `${50 * it.s}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('🐶', it.x, it.y + 16); } else drawCat(ctx, it.x, it.y + 20, 66 * it.s, 40 * it.s, it.coat); }
     ctx.fillStyle = '#c3fae8'; ctx.fillRect(15, 150, (W - 30) * Math.max(0, 1 - q.t / q.show), 8);
     if (q.t >= q.show) st = 'answer';
   }
   if (st === 'answer' || st === 'reveal') {
-    textOut(ctx, '猫は何匹いた？', W / 2, 300, 32, '#087f5b');
-    textOut(ctx, '（犬はかぞえない）', W / 2, 340, 18, '#495057');
+    textOut(ctx, S.rule === 'black' ? '黒猫は何匹いた？' : '猫は何匹いた？', W / 2, 300, 32, '#087f5b');
+    textOut(ctx, S.rule === 'black' ? '（ほかの色はかぞえない）' : '（犬はかぞえない）', W / 2, 340, 18, '#495057');
     q.choices.forEach((c, k) => {
       const x = 15 + (k % 2) * 175, y = 528 + Math.floor(k / 2) * 80;
       const good = st === 'reveal' && c === q.n, bad = st === 'reveal' && c === q.pick && c !== q.n, cut = q.cut?.includes(c) && !good;

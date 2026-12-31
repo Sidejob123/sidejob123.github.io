@@ -12,14 +12,14 @@ const S = GameShell({
 });
 function stage() {
   // ダンボール：ステージが進むと少なくなる
-  const nb = Math.max(1, 3 - Math.floor((G.stage - 1) / 4)), boxes = [], span = BOT - TOP - 150;
+  const nb = S.rule === 'nobox' ? 0 : Math.max(1, 3 - Math.floor((G.stage - 1) / 4)), boxes = [], span = BOT - TOP - 150;
   for (let i = 0; i < nb; i++) boxes.push(Math.round(BOT - 70 - span * (i + 0.5 + rnd(-0.2, 0.2)) / nb));
-  Object.assign(G, { y: BOT, boss: 'away', bt: rnd(1.5, 3), warn: 0, look: 0, caught: false, coat: pick(COATS), fake: 0, boxes, limit: Math.max(6.5, 11 - G.stage * 0.35), left: 0 });
+  Object.assign(G, { y: BOT, boss: 'away', bt: rnd(1.5, 3), warn: 0, look: 0, caught: false, coat: S.coat(), fake: 0, boxes, limit: Math.max(6.5, 11 - G.stage * 0.35) * ({ nobox: 1.5, restless: 1.3, dash: 0.55 }[S.rule] ?? 1), left: 0 });
   G.left = G.limit;
   st = 'play'; hud();
 }
 const inBox = () => G.boxes.some((b) => Math.abs(G.y - b) < 30);
-function hud() { S.hud(`ステージ ${G.stage}`, '❤️'.repeat(G.life) + '🤍'.repeat(3 - G.life) + '　📦の中は安全');
+function hud() { S.hud(`ステージ ${G.stage}`, '❤️'.repeat(G.life) + '🤍'.repeat(3 - G.life) + (S.rule === 'nobox' ? '　かくれる箱なし' : '　📦の中は安全'));
 }
 const press = (on) => (e) => { if (st !== 'play') return; e.preventDefault(); holding = on; };
 S.cv.addEventListener('pointerdown', press(true)); S.cv.addEventListener('pointerup', press(false)); S.cv.addEventListener('pointercancel', press(false)); S.cv.addEventListener('pointerleave', press(false));
@@ -28,7 +28,7 @@ addEventListener('keyup', (e) => { if (e.code === 'Space') holding = false; });
 
 function step(dt) {
   G.t += dt; const lv = G.stage;
-  const speed = Math.min(110, 62 + lv * 4);
+  const speed = Math.min(110, 62 + lv * 4) * (S.rule === 'dash' ? 2 : 1), re = S.rule === 'restless' ? 0.42 : 1;
   if (holding && !G.caught) G.y -= speed * dt;
   if (G.boss === 'away') {
     G.bt -= dt;
@@ -38,11 +38,11 @@ function step(dt) {
       else { G.boss = 'warn'; G.warn = rnd(0.12, Math.max(0.26, 0.75 - lv * 0.05)); G.fake = 0; }
     }
   } else if (G.boss === 'warn') {
-    G.warn -= dt; if (G.warn <= 0) { G.boss = 'look'; G.look = rnd(0.9, 1.8); G.grace = 0.1; }
+    G.warn -= dt; if (G.warn <= 0) { G.boss = 'look'; G.look = rnd(0.9, 1.8) * re; G.grace = 0.1; }
   } else if (G.boss === 'look') {
     G.grace -= dt;
     if (holding && G.grace <= 0 && !inBox()) { G.caught = true; st = 'caught'; G.ct = 0; S.sfx('bad'); S.buzz(150); return; }
-    G.look -= dt; if (G.look <= 0) { G.boss = 'away'; G.bt = rnd(Math.max(0.7, 2.6 - lv * 0.15), Math.max(1.4, 4 - lv * 0.2)); }
+    G.look -= dt; if (G.look <= 0) { G.boss = 'away'; G.bt = rnd(Math.max(0.7, 2.6 - lv * 0.15), Math.max(1.4, 4 - lv * 0.2)) * re; }
   }
   if (G.twitch > 0) G.twitch -= dt;
   G.left -= dt;

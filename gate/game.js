@@ -7,12 +7,12 @@ const S = GameShell({
   id: 'gate', titles: TITLES, countdown: false, title: '🚪 猫が増えるゲート', best: 'high',
   howto: '画面の<b>左か右をタップ</b>して、通るゲートを選ぼう。<br>上に出ている<b>ボスの数</b>より多くなれば勝ち！<br>「+15」と「×2」はどっちが得？ 今の猫の数で答えが変わるよ。<br>勝つたびに<b>アイテムを1つ選べる</b>。',
   video: { label: '猫の動画チャンネル（YouTube）', url: LINKS.ytNeko },
-  onStart: () => { items = { shield: 0, power: 0, snack: 0 }; start(1, 5); },
+  onStart: () => { items = { shield: 0, power: 0, snack: 0 }; start(1, S.rule === 'army' ? 60 : 5); },
 });
 const LX = [S.W * 0.27, S.W * 0.73], AY = 520;
 
 function mkRow(stage) {
-  const k = 1 + (stage - 1) * 0.35, r = Math.random();
+  const k = (1 + (stage - 1) * 0.35) * (S.rule === 'army' ? 5 : 1), r = Math.random();
   const plus = () => ['+', Math.round(rnd(6, 22) * k)], mul = () => ['×', stage > 3 && Math.random() < 0.3 ? 3 : 2];
   const minus = () => ['-', Math.round(rnd(5, 16) * k)], div = () => ['÷', 2];
   if (r < 0.55) return [plus(), mul()];            // 足し算とかけ算：今の数でどっちが得か変わる
@@ -42,7 +42,7 @@ function start(stage, count) {
   const boss = BOSSES[(stage - 1) % BOSSES.length];
   const f = Math.min(0.95, 0.38 + stage * 0.045);
   const hp = Math.max(count + 3, Math.floor(best * rnd(f - 0.04, f)));
-  G = { stage, count, shown: count, lane: 0, ax: LX[0], rows, boss: { ...boss, hp, shown: hp, y: rows[rows.length - 1].y - 300 }, speed: 150 + stage * 8, pop: [], t: 0 };
+  G = { stage, count, shown: count, lane: 0, ax: LX[0], rows, boss: { ...boss, hp, shown: hp, y: rows[rows.length - 1].y - 300 }, speed: (150 + stage * 8) * (S.rule === 'fast' ? 1.6 : 1), pop: [], t: 0 };
   st = 'run'; hud();
 }
 
@@ -120,10 +120,10 @@ function draw() {
   for (const r of G.rows) {
     if (r.y < -80 || r.y > H + 40) continue;
     r.ops.forEach((op, i) => {
-      const good = op[0] === '+' || op[0] === '×', x = LX[i];
+      const good = op[0] === '+' || op[0] === '×', x = LX[i], hid = S.rule === 'hide' && r.y < 215;
       ctx.globalAlpha = r.done ? 0.25 : 0.85;
-      ctx.fillStyle = good ? '#4dabf7' : '#ff6b6b'; ctx.beginPath(); ctx.roundRect(x - 74, r.y - 30, 148, 60, 12); ctx.fill();
-      ctx.globalAlpha = 1; textOut(ctx, `${op[0]}${op[1]}`, x, r.y + 13, 34, '#fff', good ? '#1864ab' : '#c92a2a');
+      ctx.fillStyle = hid ? '#9775fa' : good ? '#4dabf7' : '#ff6b6b'; ctx.beginPath(); ctx.roundRect(x - 74, r.y - 30, 148, 60, 12); ctx.fill();
+      ctx.globalAlpha = 1; textOut(ctx, hid ? '？' : `${op[0]}${op[1]}`, x, r.y + 13, 34, '#fff', hid ? '#5f3dc4' : good ? '#1864ab' : '#c92a2a');
     });
   }
   // ボス

@@ -9,7 +9,7 @@ const S = GameShell({
   id: 'race', titles: TITLES, countdown: false, title: '🐾 猫ビー玉レース', best: 'high',
   howto: '① 1着にしたい猫をタップして選ぶ<br>② レース中に画面をタップすると<b>🐾肉球パンチ</b>。自分の猫がピンや板を<b>すり抜けて</b>ぐんと進む<br>③ パンチは数に限りあり。<b>使わずに勝つと次のレースに持ちこせる</b><br>2レース目からライバルもパンチしてくるよ。いつ使うかが作戦！',
   video: { label: '猫ビー玉レースの動画（YouTube）', url: LINKS.ytNeko },
-  onStart: () => { clearTimeout(tmr); streak = 0; paws = 3; setup(); },
+  onStart: () => { clearTimeout(tmr); streak = 0; paws = S.rule === 'brawl' ? 6 : 3; setup(); },
 });
 
 function setup() {
@@ -28,7 +28,7 @@ function setup() {
   const balls = NAMES.map((n, i) => ({ n, coat: COATS[i], x: 45 + slots[i] * 54, y: 120, vx: 0, vy: 0, r: 17, fin: 0 }));
   R = { pegs, bars, balls, cam: 0, t: 0, pickI: -1, order: [], pops: [], rivalT: [] };
   // ライバルのパンチ：連勝が進むほど回数がふえる（いつ押すかはランダム）
-  const nRival = Math.min(6, Math.max(0, streak) * 1);
+  const nRival = Math.min(6, Math.max(0, streak) * 1) + (S.rule === 'brawl' ? 3 : 0);
   for (let i = 0; i < nRival; i++) R.rivalT.push(rnd(1.2, 7));
   st = 'pick'; hudPick();
 }
@@ -53,7 +53,7 @@ S.onTap((x) => {
 });
 
 function physics(dt) {
-  const g = 900;
+  const g = S.rule === 'moon' ? 380 : 900, bn = S.rule === 'bounce' ? 1.92 : 1.6;
   for (const b of R.balls) {
     if (b.fin) continue;
     b.vy += g * dt; b.vx *= 0.995;
@@ -63,7 +63,7 @@ function physics(dt) {
     if (b.ghost > 0) { b.ghost -= dt; } else {
     for (const p of R.pegs) {
       const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy), m = b.r + p.r;
-      if (d < m && d > 0) { const nx = dx / d, ny = dy / d; b.x = p.x + nx * m; b.y = p.y + ny * m; const vn = b.vx * nx + b.vy * ny; if (vn < 0) { b.vx -= 1.6 * vn * nx; b.vy -= 1.6 * vn * ny; b.vx += rnd(-25, 25); } }
+      if (d < m && d > 0) { const nx = dx / d, ny = dy / d; b.x = p.x + nx * m; b.y = p.y + ny * m; const vn = b.vx * nx + b.vy * ny; if (vn < 0) { b.vx -= bn * vn * nx; b.vy -= bn * vn * ny; b.vx += rnd(-25, 25); } }
     }
     for (const s of R.bars) {
       const ax = s.x2 - s.x1, ay = s.y2 - s.y1, L2 = ax * ax + ay * ay;

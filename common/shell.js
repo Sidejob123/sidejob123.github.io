@@ -30,9 +30,10 @@ html,body{margin:0;height:100%;background:#fde7c8;font-family:"BIZ UDPGothic","H
   document.head.appendChild(css);
 
   window.GameShell = function (opts) {
-    const key = 'best-' + opts.id, hkey = 'hist-' + opts.id;
+    const P = window.PLAY, rq = new URLSearchParams(location.search).get('rule'), RU = P?.RULES[opts.id]?.find((r) => r[0] === rq), today = RU ? { k: RU[0], n: RU[1], d: RU[2] } : P?.ruleOf(opts.id);
+    let rule = null; const suf = () => (rule ? '~' + rule : ''), K = () => 'best-' + opts.id + suf(), HK = () => 'hist-' + opts.id + suf();
     const fmt = (v) => (opts.fmt ? opts.fmt(v) : `${v}${localStorage.getItem('unit-' + opts.id) || ''}`);
-    const bestNow = () => (localStorage.getItem(key) === null ? null : +localStorage.getItem(key));
+    const bestNow = () => (localStorage.getItem(K()) === null ? null : +localStorage.getItem(K()));
     const titleOf = (v) => opts.titles?.find(([n]) => v >= n)?.[1];
     const wrap = document.createElement('div'); wrap.id = 'gw';
     const b0 = bestNow();
@@ -40,14 +41,14 @@ html,body{margin:0;height:100%;background:#fde7c8;font-family:"BIZ UDPGothic","H
 <div id="gpause" class="hide"><div>⏸ 一時停止中<br><small style="font-size:15px">タップでつづける</small></div></div>
 <div id="gstart" class="gp"><h1>${opts.title}</h1><p>${opts.howto}</p>
 ${b0 !== null ? `<div class="grec"><span>じこベスト <b>${fmt(b0)}</b></span>${titleOf(b0) ? `<span>称号 <b>${titleOf(b0)}</b></span>` : ''}</div>` : ''}
-<button class="gb m" id="ggo">あそぶ ▶</button><p class="gs">登録なし・無料。右上の🔊で音を消せます</p></div>
-<div id="gover" class="gp hide"><p class="gs" id="gwhy"></p><div id="gnew"></div><h2 id="gscore"></h2><p class="gt" id="gtitle"></p><div id="gnext"></div><p class="gs" id="gbest"></p><div class="ghist" id="ghist"></div>
-<button class="gb m" id="gagain">もう一回 ▶</button><button class="gb" id="gshare">結果をシェア 📷</button>
+<button class="gb m" id="ggo">あそぶ ▶</button>${today ? `<button class="gb" id="grule" style="background:#5f3dc4;color:#fff">⚡ 今日の特別ルール「${today.n}」<small style="display:block;font-size:12px;font-weight:bold">${today.d}・肉球2倍</small></button>` : ''}<div id="gcard"></div><p class="gs">登録なし・無料。右上の🔊で音を消せます</p></div>
+<div id="gover" class="gp hide"><p class="gs" id="gwhy"></p><div id="gnew"></div><h2 id="gscore"></h2><p class="gt" id="gtitle"></p><div id="gnext"></div><p class="gs" id="gbest"></p><div id="gplay" class="plr"></div><div class="ghist" id="ghist"></div>
+<button class="gb m" id="gagain">もう一回 ▶</button>${today ? '<button class="gb" id="gother"></button><button class="gb" id="gzukan">🐱 猫ずかん</button>' : ''}<button class="gb" id="gshare">結果をシェア 📷</button>
 ${opts.video ? `<a class="gl" href="${opts.video.url}" target="_blank" rel="noopener">▶ ${opts.video.label}</a>` : ''}<div id="gothers"></div></div>`;
     document.body.appendChild(wrap);
     const $ = (id) => document.getElementById(id);
     const cv = wrap.querySelector('canvas'), ctx = cv.getContext('2d');
-    const S = { cv, ctx, W: 360, H: 640, scale: 1, playing: false, paused: false };
+    const S = { cv, ctx, W: 360, H: 640, scale: 1, playing: false, paused: false, rule: null, coat: () => P?.coat() ?? pick(COATS) };
     const resize = () => { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); S.scale = cv.width / S.W; S.H = cv.height / S.scale; };
     addEventListener('resize', resize); resize();
     S.begin = () => ctx.setTransform(S.scale, 0, 0, S.scale, 0, 0);
@@ -58,11 +59,13 @@ ${opts.video ? `<a class="gl" href="${opts.video.url}" target="_blank" rel="noop
     S.over = ({ score, label, title, why, share: text }) => {
       S.playing = false;
       const b = bestNow(), better = b === null || (opts.best === 'low' ? score < b : score > b);
-      if (better) localStorage.setItem(key, score);
-      const hist = JSON.parse(localStorage.getItem(hkey) || '[]'); hist.push(score); while (hist.length > 10) hist.shift(); localStorage.setItem(hkey, JSON.stringify(hist));
+      if (better) localStorage.setItem(K(), score);
+      const hist = JSON.parse(localStorage.getItem(HK()) || '[]'); hist.push(score); while (hist.length > 10) hist.shift(); localStorage.setItem(HK(), JSON.stringify(hist));
+      if (P) { const ti = opts.titles?.findIndex(([n]) => score >= n) ?? -1, rank = opts.titles ? (ti < 0 ? 0 : opts.titles.length - 1 - ti) : Math.max(0, Math.min(4, Math.floor(Math.log2(Math.max(1, score) / 150)))); $('gplay').innerHTML = P.finish(opts.id, score, rule, rank).html; }
+      if (today) $('gother').textContent = rule ? 'ふつうのルールで遊ぶ' : `⚡ 特別ルール「${today.n}」で遊ぶ`;
       const lbl = String(label ?? score);
       const u = lbl.replace(/^[\d,.\s]+/, '').replace(/連続$/, ''); if (/^[\d,.]/.test(lbl) && u.length <= 5) localStorage.setItem('unit-' + opts.id, u);
-      $('gwhy').innerHTML = why || '';
+      $('gwhy').innerHTML = (rule ? `⚡特別ルール「${today.n}」<br>` : '') + (why || '');
       FX.countUp($('gscore'), lbl);
       $('gtitle').textContent = title ? '称号：' + title : '';
       $('gnew').innerHTML = better && b !== null ? '<span class="gnew">じこベスト更新！</span>' : '';
@@ -79,13 +82,16 @@ ${opts.video ? `<a class="gl" href="${opts.video.url}" target="_blank" rel="noop
       if (better && b !== null) { FX.sound('fanfare'); FX.confetti(); FX.buzz([30, 40, 30]); } else { FX.sound('over'); FX.buzz(60); }
     };
     const go = () => {
+      S.rule = rule;
       $('gstart').classList.add('hide'); $('gover').classList.add('hide');
       if (opts.countdown === false) { S.playing = true; opts.onStart(); return; }
       const c = $('gcount'); c.classList.remove('hide'); let n = 3;
       const tick = () => { if (n > 0) { c.innerHTML = `<span>${n}</span>`; FX.sound('tap'); n--; setTimeout(tick, 420); } else { c.innerHTML = '<span style="font-size:72px">スタート！</span>'; FX.sound('good'); setTimeout(() => c.classList.add('hide'), 380); S.playing = true; opts.onStart(); } };
       tick();
     };
-    $('ggo').onclick = go; $('gagain').onclick = go;
+    $('ggo').onclick = () => { rule = null; go(); }; $('gagain').onclick = go;
+    if (today) { $('grule').onclick = () => { rule = today.k; go(); }; $('gother').onclick = () => { rule = rule ? null : today.k; go(); }; $('gzukan').onclick = () => P.zukan(); }
+    P?.card($('gcard'));
     $('gshare').onclick = () => shareResult(share.text + ' #猫ゲーム', undefined, share.card);
     addEventListener('keydown', (e) => { if (e.key === 'Enter') { if (!$('gstart').classList.contains('hide')) go(); else if (!$('gover').classList.contains('hide')) go(); } });
     renderOthers($('gothers'), opts.id, 4);

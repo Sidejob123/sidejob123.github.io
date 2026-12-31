@@ -58,6 +58,7 @@
   </div>
   <div class="me" id="me"></div>
   <a class="today" id="today"></a>
+  <div id="play"></div>
   <div class="chips" id="chips"></div>
   <div id="list"></div>
   <h2>つくった人たちの発信</h2>
@@ -70,6 +71,9 @@
   <footer>競馬の数字はすべてバーチャル（架空）の計算で、当たる保証はありません。診断は目安で、収入や出会いを約束するものではありません。マッチングアプリは18歳未満の方は利用できません。<br>このサイトは、ページが見られた回数だけを数えています（Cookieなし・個人は特定しません）。ゲームの記録はお使いの端末の中にだけ保存されます。</footer>
 </main>
 <script src="common/apps.js" data-root="./"></script>
+<script src="common/cat.js"></script>
+<script src="common/play.js"></script>
+<script>PLAY.card(document.getElementById("play"), "");</script>
 <script>
   const GROUPS = [['🐱 猫ゲーム', ['neko', 'game']], ['🔮 診断', ['shindan']], ['🏇 競馬', ['keiba']], ['🧰 便利ツール', ['tool']], ['💼 副業・出会いの探し方', ['guide']]];
   const UNIT = { irochigai: '問', nanbiki: '問', jump: 'm', furimuku: 'ステージ', punch: '点', gate: 'ステージ', race: '連勝', merge: '点', neko: '段' };
