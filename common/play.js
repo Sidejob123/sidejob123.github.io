@@ -15,6 +15,7 @@
     furimuku: [['nobox', '箱なし', 'かくれる箱が無い。そのかわり時間が長い'], ['restless', 'そわそわボス', 'ボスが何度もふりむく。見ている時間は短い'], ['dash', '猛ダッシュ', '子猫が2倍速い。時間は半分']],
     punch: [['hard', 'かたい猫', '猫は2回たたく'], ['dark', 'まっくら', '光る目だけ見える。黄色い目が猫、白い丸は犬'], ['dogs', '犬だらけ', '犬が半分。猫は3点']],
   };
+  RULES.bouei = [['rush', '大ラッシュ', '敵が2倍。魚も多め'], ['tiny', '少数精鋭', '猫は10匹まで。そのかわり1匹の力が5倍'], ['fog', '霧の朝', '遠くが見えない。近づいてから決めよう']];
   const CATS = [ // [番号, 名前, 体, しま, 頭の飾り, 必要な肉球]
     ['cha', '茶トラ', '#f6a04d', '#d9772b', '', 0], ['shiro', 'シロ', '#fafafa', '#d6d6d6', '', 10], ['kuro', 'クロ', '#3a3a3a', '#222', '', 15], ['saba', 'サバ', '#c9c2b8', '#8f877c', '', 20],
     ['ribon', 'リボンのモモ', '#ffd6e0', '#ff9fb5', '🎀', 30], ['boushi', '帽子のジル', '#9a9a9a', '#6f6f6f', '🎩', 40], ['hana', '花かざりのハナ', '#fff3bf', '#ffd43b', '🌼', 50], ['mikan', 'みかんのせ', '#fafafa', '#ffa94d', '🍊', 60],
@@ -27,8 +28,8 @@
 
   const nameOf = (id) => (window.APPS ?? []).find((a) => a.id === id)?.name ?? id, ids = Object.keys(RULES);
   // 今日のお題：日付だけで決まる（同じ日はみんな同じ）
-  const GOAL = { jump: [300, 'm走る'], race: [1, '勝する'], gate: [3, 'ステージ進む'], merge: [600, '点とる'], nanbiki: [6, '問正解する'], irochigai: [12, '問正解する'], furimuku: [3, 'ステージ進む'], punch: [40, '点とる'] };
-  const a = ids[dn % 8], b = ids[(dn * 3 + 5) % 8] === a ? ids[(dn + 1) % 8] : ids[(dn * 3 + 5) % 8];
+  const GOAL = { jump: [300, 'm走る'], race: [1, '勝する'], gate: [3, 'ステージ進む'], merge: [600, '点とる'], nanbiki: [6, '問正解する'], irochigai: [12, '問正解する'], furimuku: [3, 'ステージ進む'], punch: [40, '点とる'], bouei: [2, 'ステージ守る'] };
+  const N = ids.length, a = ids[dn % N], b = ids[(dn * 4 + 5) % N] === a ? ids[(dn + 1) % N] : ids[(dn * 4 + 5) % N];
   const TODAY = [{ id: a, t: `「${nameOf(a)}」で${GOAL[a][0]}${GOAL[a][1]}`, ok: (g, s) => g === a && s >= GOAL[a][0] }, { id: b, t: `「${nameOf(b)}」を今日の特別ルールで1回遊ぶ`, ok: (g, s, r) => g === b && !!r }, { id: null, t: 'ちがうゲームを3つ遊ぶ', ok: () => new Set(state().played).size >= 3 }];
   function state() { let s = get('play', null); if (!s) s = { paw: 0, own: ['cha'], use: 'cha', days: 0, last: '' }; if (s.day !== day) { s.day = day; s.done = []; s.played = []; } return s; }
 

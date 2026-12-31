@@ -2,6 +2,7 @@
 // 新しいアプリはここの APPS に1行足すと、トップページとほかの全アプリの「ほかのアプリ」に出る。
 'use strict';
 window.APPS = [
+  { id: 'bouei', path: 'bouei/', emoji: '🧶', name: 'もふもふ防衛隊', desc: '撃って、増やして、合体。猫の部隊で町を守れ', cat: 'game', isNew: true },
   { id: 'mikuji', path: 'mikuji/', emoji: '⛩️', name: '猫みくじ 2027', desc: '1日1回。猫が今日の運勢を教えてくれます', cat: 'neko', isNew: true },
   { id: 'nenmatsu', path: 'nenmatsu/', emoji: '🎍', name: '年末年始 猫タイプ診断', desc: 'お正月、あなたはどんな猫になる？', cat: 'shindan', isNew: true },
   { id: 'irochigai', path: 'irochigai/', emoji: '🔍', name: '色ちがい猫さがし', desc: '1匹だけ色がちがう猫を60秒で何匹見つけられる？', cat: 'game', isNew: true },
