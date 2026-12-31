@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>あなたの困りごとタイプ診断 | AI自動化ラボ</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;background:#f5f7fa;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+  .card{background:#fff;border-radius:16px;box-shadow:0 2px 16px rgba(0,0,0,.08);max-width:480px;width:100%;padding:32px 24px}
+  h1{font-size:1.3rem;font-weight:700;color:#1a1a2e;margin-bottom:8px;text-align:center}
+  .sub{color:#666;font-size:.9rem;text-align:center;margin-bottom:28px}
+  .step{display:none}
+  .step.active{display:block}
+  .q-label{font-size:.75rem;color:#888;margin-bottom:8px}
+  .q-text{font-size:1.05rem;font-weight:600;color:#1a1a2e;margin-bottom:20px;line-height:1.5}
+  .options{display:flex;flex-direction:column;gap:10px}
+  .opt{background:#f0f4ff;border:2px solid transparent;border-radius:10px;padding:12px 16px;cursor:pointer;font-size:.95rem;color:#333;transition:.15s;text-align:left}
+  .opt:hover{border-color:#4a6ef5;background:#e8eeff}
+  .progress{display:flex;gap:6px;justify-content:center;margin-bottom:24px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#ddd}
+  .dot.done{background:#4a6ef5}
+  .dot.current{background:#2d4de0;width:24px;border-radius:4px}
+  .result{text-align:center}
+  .result h2{font-size:1.2rem;font-weight:700;margin-bottom:8px;color:#1a1a2e}
+  .result p{color:#555;font-size:.9rem;margin-bottom:20px;line-height:1.6}
+  .cta-btn{display:block;background:#4a6ef5;color:#fff;text-decoration:none;border-radius:10px;padding:14px 20px;font-weight:700;font-size:1rem;margin-bottom:12px;transition:.15s}
+  .cta-btn:hover{background:#2d4de0}
+  .cta-btn.sub-btn{background:#f0f4ff;color:#4a6ef5}
+  .cta-btn.sub-btn:hover{background:#e8eeff}
+  .retry{background:none;border:none;color:#999;cursor:pointer;margin-top:8px;font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>困りごとタイプ診断</h1>
+  <p class="sub">4問で、あなたに合うサービスが分かります</p>
+  <div class="progress" id="prog"></div>
+
+  <div class="step active" id="s0">
+    <div class="q-label">Q1 / 4</div>
+    <div class="q-text">今いちばん困っていることは？</div>
+    <div class="options">
+      <button class="opt" onclick="next(0,'A')">仕事の繰り返し作業が多くて時間が足りない</button>
+      <button class="opt" onclick="next(0,'B')">AIを導入したが社内に全然広まらない</button>
+      <button class="opt" onclick="next(0,'C')">副業を始めたいがやり方が分からない</button>
+      <button class="opt" onclick="next(0,'D')">データ分析・自動化を趣味や仕事に活かしたい</button>
+    </div>
+  </div>
+
+  <div class="step" id="s1">
+    <div class="q-label">Q2 / 4</div>
+    <div class="q-text">主に使っているツールは？</div>
+    <div class="options">
+      <button class="opt" onclick="next(1,'x')">Excel / Word が中心</button>
+      <button class="opt" onclick="next(1,'m')">Microsoft 365 / Teams</button>
+      <button class="opt" onclick="next(1,'n')">まだ特に使っていない</button>
+      <button class="opt" onclick="next(1,'p')">Python / GAS / スクリプト</button>
+    </div>
+  </div>
+
+  <div class="step" id="s2">
+    <div class="q-label">Q3 / 4</div>
+    <div class="q-text">自分でやりたいですか、誰かに任せたいですか？</div>
+    <div class="options">
+      <button class="opt" onclick="next(2,'self')">自分で学んでやりたい</button>
+      <button class="opt" onclick="next(2,'ask')">誰かに任せてしまいたい</button>
+      <button class="opt" onclick="next(2,'both')">一緒に進めたい</button>
+    </div>
+  </div>
+
+  <div class="step" id="s3">
+    <div class="q-label">Q4 / 4</div>
+    <div class="q-text">予算感は？</div>
+    <div class="options">
+      <button class="opt" onclick="next(3,'free')">無料でできればうれしい</button>
+      <button class="opt" onclick="next(3,'mid')">3,000〜10,000円なら</button>
+      <button class="opt" onclick="next(3,'high')">10,000円以上でも、効果があれば</button>
+    </div>
+  </div>
+
+  <div class="step" id="result">
+    <div class="result" id="res-content"></div>
+    <button class="retry" onclick="restart()">もう一度診断する</button>
+  </div>
+</div>
+
+<script>
+var ans=[];
+var total=4;
+function updateProg(){
+  var h='';
+  for(var i=0;i<total;i++){
+    if(i<ans.length)h+='<div class="dot done"></div>';
+    else if(i===ans.length)h+='<div class="dot current"></div>';
+    else h+='<div class="dot"></div>';
+  }
+  document.getElementById('prog').innerHTML=h;
+}
+function next(step,val){
+  ans.push(val);
+  document.getElementById('s'+step).classList.remove('active');
+  if(step<total-1){
+    document.getElementById('s'+(step+1)).classList.add('active');
+  } else {
+    document.getElementById('result').classList.add('active');
+    showResult();
+  }
+  updateProg();
+}
+function showResult(){
+  var type=ans[0];var tool=ans[1];var who=ans[2];var budget=ans[3];
+  var html='';
+  if(type==='B'){
+    html='<h2>「社内AI展開に詰まっている」タイプ</h2>'
+    +'<p>Copilotを入れたのに使われない……よく聞く悩みです。研修の設計・社内ルール・活用例を一式まとめた教材があります。</p>'
+    +'<a class="cta-btn" href="https://coconala.com/services/4524823" target="_blank">社内展開の教材4冊を見る（6,000円）</a>'
+    +'<a class="cta-btn sub-btn" href="https://qiita.com/search?q=Copilot+%E7%A4%BE%E5%86%85+%E5%B1%95%E9%96%8B" target="_blank">関連記事を読む（無料）</a>';
+  } else if(type==='C' && budget==='free'){
+    html='<h2>「副業を始めたい・まずは無料で」タイプ</h2>'
+    +'<p>まずは仕組みだけ試してみましょう。BOOTHに無料の試し版があります。</p>'
+    +'<a class="cta-btn" href="https://zidoukamania.booth.pm" target="_blank">BOOTHで無料版を見る</a>'
+    +'<a class="cta-btn sub-btn" href="https://qiita.com/search?q=%E5%89%AF%E6%A5%AD+AI+%E8%87%AA%E5%8B%95%E5%8C%96" target="_blank">関連記事を読む（無料）</a>';
+  } else if(type==='C'){
+    html='<h2>「副業を始めたい・仕組みが欲しい」タイプ</h2>'
+    +'<p>設計書と10記事の下書きをまるごとお届けします。ブログ副業を最短で始められる一式です。</p>'
+    +'<a class="cta-btn" href="https://coconala.com/services/3686985" target="_blank">副業ブログ設計書サービスを見る（20,000円）</a>'
+    +'<a class="cta-btn sub-btn" href="https://zidoukamania.booth.pm" target="_blank">まず無料版を試す（BOOTH）</a>';
+  } else if(type==='A' && who==='ask'){
+    html='<h2>「作業を誰かに任せたい」タイプ</h2>'
+    +'<p>繰り返し作業の自動化を代行します。まずは「何の作業か」を教えてください。</p>'
+    +'<a class="cta-btn" href="https://coconala.com/services/4209036" target="_blank">AI任せ可能か診断（3,000円）</a>'
+    +'<a class="cta-btn sub-btn" href="https://qiita.com/search?q=%E8%87%AA%E5%8B%95%E5%8C%96+Copilot" target="_blank">関連記事を読む（無料）</a>';
+  } else if(type==='D'){
+    html='<h2>「データ分析・検証が好き」タイプ</h2>'
+    +'<p>AI×競馬データの実験・副業データ分析の記録を公開しています。</p>'
+    +'<a class="cta-btn" href="https://www.youtube.com/@hukugyou-mania" target="_blank">YouTube チャンネルを見る（無料）</a>'
+    +'<a class="cta-btn sub-btn" href="https://zidoukamania.booth.pm" target="_blank">自動化キットを見る</a>';
+  } else {
+    html='<h2>「まず学びたい」タイプ</h2>'
+    +'<p>Qiitaの無料記事から始めましょう。企業のAI活用・自動化の実践記録があります。</p>'
+    +'<a class="cta-btn" href="https://qiita.com/search?q=Copilot+%E8%87%AA%E5%8B%95%E5%8C%96+%E7%A4%BE%E5%86%85" target="_blank">関連記事を読む（無料）</a>'
+    +'<a class="cta-btn sub-btn" href="https://zidoukamania.booth.pm" target="_blank">自動化キットを見る</a>';
+  }
+  document.getElementById('res-content').innerHTML=html;
+}
+function restart(){ans=[];['s0','s1','s2','s3','result'].forEach(function(id){var el=document.getElementById(id);el.classList.remove('active');});document.getElementById('s0').classList.add('active');updateProg();}
+updateProg();
+</script>
+</body>
+</html>
