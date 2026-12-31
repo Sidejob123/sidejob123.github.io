@@ -7,6 +7,7 @@ window.APPS = [
   { id: 'bus', path: 'bus/', emoji: '🚌', name: '猫バス駐車場', desc: '矢印どおりにしか進めない。どのバスから出す？', cat: 'game', isNew: true },
   { id: 'shiire', path: 'shiire/', emoji: '📦', name: '仕入れの利益計算', desc: '手数料と送料を引いて、いくら残る？ ノートつき', cat: 'tool', isNew: true },
   { id: 'nedan', path: 'nedan/', emoji: '🗾', name: '街の値段くらべ', desc: '同じ物でも街でこんなにちがう。81の街・約390品目', cat: 'tool', isNew: true },
+  { id: 'kotoba', path: 'kotoba/', emoji: '📈', name: '毎年くる言葉カレンダー', desc: '79の言葉と、記事や動画を作り始める日', cat: 'tool', isNew: true },
   { id: 'bouei', path: 'bouei/', emoji: '🧶', name: 'もふもふ防衛隊', desc: '撃って、増やして、合体。猫の部隊で町を守れ', cat: 'game', isNew: true },
   { id: 'mikuji', path: 'mikuji/', emoji: '⛩️', name: '猫みくじ 2027', desc: '1日1回。猫が今日の運勢を教えてくれます', cat: 'neko', isNew: true },
   { id: 'nenmatsu', path: 'nenmatsu/', emoji: '🎍', name: '年末年始 猫タイプ診断', desc: 'お正月、あなたはどんな猫になる？', cat: 'shindan', isNew: true },
